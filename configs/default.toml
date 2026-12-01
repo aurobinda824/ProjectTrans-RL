@@ -1,0 +1,42 @@
+# ProjectTrans-RL default configuration (schema version 1).
+# Every key is optional; omitted keys take the defaults in
+# projecttrans_rl/config/schema.py. Unknown keys are rejected.
+
+schema_version = "1"
+
+[scanner]
+# Added on top of the built-in ignore patterns (see `projecttrans show-config`).
+extra_ignore_patterns = []
+detect_virtualenvs = true
+auto_detect_src_layout = true
+extra_source_roots = []
+max_files = 20000
+max_file_size_bytes = 2000000
+max_depth = 64
+max_scan_seconds = 120.0
+
+[ast]
+# Stage 2 AST extraction limits.
+max_ast_nodes = 200000
+max_file_seconds = 10.0
+max_total_seconds = 600.0
+max_expression_chars = 200
+max_docstring_chars = 4000
+record_calls = true
+
+[model]
+# Fixed project choice. Not loaded before Stage 6.
+model_id = "Qwen/Qwen3-8B"
+load_in_4bit = true
+bnb_4bit_quant_type = "nf4"
+compute_dtype = "float16"  # T4: no bfloat16
+enable_thinking = false
+trust_remote_code = false
+
+[generation]
+do_sample = false
+temperature = 0.0
+top_p = 1.0
+max_new_tokens = 2048
+seed = 0
+prompt_version = "unset"

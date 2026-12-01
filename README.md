@@ -1,0 +1,125 @@
+# ProjectTrans-RL
+
+ProjectTrans-RL is a research prototype for **project-aware
+Python-to-C++17 migration using a pretrained Qwen3-8B model and
+execution-guided reinforcement learning**.
+
+The development split is:
+
+-   **Kaggle (2 × Tesla T4):** Qwen3-8B inference, QLoRA experiments,
+    training, and GPU-heavy evaluation.
+-   **Local machine:** repository analysis, implementation, C++
+    compilation, tests, dataset inspection, and validation of exported
+    adapters/results.
+-   **Shared source of truth:** this repository. Kaggle notebooks should
+    import project modules rather than contain duplicated
+    implementations.
+
+> Research goal: test whether repository-level structural context and
+> execution-guided policy optimization improve behavioral correctness
+> when translating complete Python repositories to C++17.
+
+This is an experimental system, not a promise of automatic semantic
+equivalence. Every result must be supported by reproducible tests.
+
+## Current status
+
+| Stage | Status |
+|-------|--------|
+| 0 — Package scaffold, config schema, CLI | Implemented |
+| 1 — Repository scanner | Implemented |
+| 2 — Static AST extraction | Implemented |
+| 3–12 — Imports/symbols, graphs, context, translation, evaluator, dataset, rewards, QLoRA, GRPO, report | **Not implemented** |
+
+Details and known limitations: [`docs/IMPLEMENTATION_NOTES.md`](docs/IMPLEMENTATION_NOTES.md).
+
+## Quick start (local, CPU only)
+
+Requires Python ≥ 3.11. No PyTorch, Transformers, GPU or model download.
+
+``` bash
+python -m venv .venv && . .venv/bin/activate     # or: uv venv .venv
+pip install -e ".[dev]"
+python -m pytest -q                              # run the test suite
+projecttrans --help
+projecttrans scan path/to/python/repo            # human-readable summary
+projecttrans scan path/to/repo --format json -o scan.json --exclude "docs/"
+projecttrans extract path/to/repo                # static AST facts (text summary)
+projecttrans extract path/to/repo --format json -o ast.json
+projecttrans show-config --config configs/default.toml
+```
+
+`projecttrans scan` exit codes: `0` ok, `1` scan truncated by limits,
+`2` invalid root/config.
+
+## Start here
+
+1.  Read [`CLAUDE.md`](CLAUDE.md). It is the implementation contract for
+    Claude Code.
+2.  Read [`docs/PROJECT_SPEC.md`](docs/PROJECT_SPEC.md).
+3.  Follow [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md)
+    in order. Do not jump straight to RL.
+4.  Use [`docs/KAGGLE_WORKFLOW.md`](docs/KAGGLE_WORKFLOW.md) for Kaggle
+    setup.
+5.  Use [`docs/LOCAL_EVALUATION.md`](docs/LOCAL_EVALUATION.md) to
+    validate results locally.
+6.  Follow [`docs/RESEARCH_PLAN.md`](docs/RESEARCH_PLAN.md) for
+    controlled experiments.
+
+## Initial fixed choices
+
+  -----------------------------------------------------------------------
+  Item                                Initial choice
+  ----------------------------------- -----------------------------------
+  Source language                     Python 3
+
+  Target language                     C++17
+
+  Base model                          `Qwen/Qwen3-8B`
+
+  Model use                           Instruction/chat generation; verify
+                                      the exact model revision and
+                                      tokenizer
+
+  Training                            4-bit QLoRA experiments, then a
+                                      carefully constrained RL experiment
+
+  RL candidate                        GRPO, only after a working non-RL
+                                      baseline and SFT/QLoRA pipeline
+
+  Kaggle hardware                     2 × NVIDIA Tesla T4, each reported
+                                      as 14.56 GiB usable
+
+  Local role                          CPU-first analysis and evaluation;
+                                      do not assume the 8B model fits
+                                      local VRAM
+
+  Main evaluator                      C++ build + differential tests +
+                                      hidden tests + project-completeness
+                                      checks
+  -----------------------------------------------------------------------
+
+## Important design rule
+
+The project analyzer and evaluator must work without loading Qwen. Keep
+deterministic tooling separate from model code. This allows local
+development and reliable tests without consuming Kaggle GPU time.
+
+## Expected deliverables
+
+Claude Code should create:
+
+-   A Python package for repository scanning, AST analysis,
+    symbol/import resolution, dependency graphs, and project-context
+    serialization.
+-   A translation orchestration layer with a model-provider interface.
+-   A secure, time-limited build/test evaluator.
+-   A dataset format and validation tools.
+-   Reward functions and experiment logging.
+-   Kaggle-ready notebooks (thin orchestration notebooks importing
+    package modules).
+-   Local CLI commands and automated tests.
+-   Reproducible configuration files and documentation.
+
+See `docs/IMPLEMENTATION_PLAN.md` for exact stages and acceptance
+criteria.

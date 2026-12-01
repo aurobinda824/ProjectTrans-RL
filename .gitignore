@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets / credentials (never commit)
+.env
+.env.*
+kaggle.json
+*.pem
+*.key
+.netrc
+.huggingface/
+
+# Model weights, adapters, checkpoints, large artifacts
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+checkpoints/
+adapters/
+outputs/
+runs/
+wandb/
+hf_cache/
+
+# Datasets and generated workspaces
+datasets/
+data_cache/
+workspaces/
+translated/
+
+# Generated native code / binaries
+*.o
+*.a
+*.so
+*.out
+*.exe
+cmake-build-*/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

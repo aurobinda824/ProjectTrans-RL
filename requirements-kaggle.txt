@@ -1,0 +1,15 @@
+# Kaggle runtime (2 x Tesla T4).
+#
+# DO NOT reinstall or upgrade torch / CUDA. Kaggle preinstalls them; the user's
+# observed runtime was PyTorch 2.11.0+cu130, Transformers 5.24.1,
+# Accelerate 1.16.0, BitsAndBytes 0.50.2, PEFT 0.21.2, TRL 1.19.0,
+# Datasets 4.8.5. These are observations, not guarantees: notebooks must
+# print the actual installed versions at runtime.
+#
+# Install the project package without touching the preinstalled stack:
+#   pip install --no-deps -e /kaggle/working/ProjectTrans-RL
+#
+# Stage 0/1 needs nothing beyond the standard library. Model-related packages
+# (transformers, accelerate, bitsandbytes, peft, trl, datasets) are expected to
+# be preinstalled on Kaggle; pin them here only after a deliberate, documented
+# decision in a later stage.

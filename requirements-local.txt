@@ -1,0 +1,4 @@
+# Local (CPU) development environment.
+# The package itself has no third-party runtime dependencies at Stage 0/1.
+# Install with:  pip install -e ".[dev]"   (or: pip install -r requirements-local.txt)
+-e .[dev]
