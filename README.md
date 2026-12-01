@@ -29,7 +29,8 @@ equivalence. Every result must be supported by reproducible tests.
 | 0 — Package scaffold, config schema, CLI | Implemented |
 | 1 — Repository scanner | Implemented |
 | 2 — Static AST extraction | Implemented |
-| 3–12 — Imports/symbols, graphs, context, translation, evaluator, dataset, rewards, QLoRA, GRPO, report | **Not implemented** |
+| 3 — Symbol tables, import/name resolution, dependency graphs (plan Stages 3 + 4) | Implemented |
+| 5–12 — Manifest/context, translation, evaluator, dataset, rewards, QLoRA, GRPO, report | **Not implemented** |
 
 Details and known limitations: [`docs/IMPLEMENTATION_NOTES.md`](docs/IMPLEMENTATION_NOTES.md).
 
@@ -46,6 +47,8 @@ projecttrans scan path/to/python/repo            # human-readable summary
 projecttrans scan path/to/repo --format json -o scan.json --exclude "docs/"
 projecttrans extract path/to/repo                # static AST facts (text summary)
 projecttrans extract path/to/repo --format json -o ast.json
+projecttrans resolve path/to/repo                # symbols, imports, module/symbol/call graphs
+projecttrans resolve path/to/repo --format json --section module-graph -o graph.json
 projecttrans show-config --config configs/default.toml
 ```
 

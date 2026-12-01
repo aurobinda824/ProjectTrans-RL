@@ -1,0 +1,503 @@
+{
+  "ast_config_fingerprint": "e287501917c565f303bd8f5ed8b9b47fddf1905388be284e11573fd6c9605c44",
+  "diagnostics": [
+    {
+      "code": "syntax_error",
+      "message": "SyntaxError: invalid syntax at line 1, column 12 (parsed with Python 3.12)",
+      "path": "pkg/bad.py",
+      "severity": "error"
+    }
+  ],
+  "evidence": "static_syntax_only",
+  "kind": "projecttrans_rl.ast_extraction",
+  "modules": [
+    {
+      "assignments": [
+        {
+          "annotation": null,
+          "conditional": false,
+          "guards": [],
+          "kind": "assign",
+          "operator": null,
+          "scope_id": "module:pkg/__init__.py",
+          "span": {
+            "column": 0,
+            "end_column": 20,
+            "end_line": 2,
+            "line": 2
+          },
+          "targets": [
+            {
+              "kind": "name",
+              "name": "__all__",
+              "text": "__all__"
+            }
+          ],
+          "value": "['Engine']"
+        }
+      ],
+      "calls": [],
+      "classes": [],
+      "constructs": [],
+      "counts": {
+        "assignments": 1,
+        "calls": 0,
+        "classes": 0,
+        "constructs": 0,
+        "functions": 0,
+        "imports": 1,
+        "raises": 0,
+        "returns": 0
+      },
+      "diagnostics": [],
+      "docstring": null,
+      "file_id": "file:pkg/__init__.py",
+      "functions": [],
+      "imports": [
+        {
+          "conditional": false,
+          "guards": [],
+          "is_wildcard": false,
+          "kind": "from",
+          "level": 1,
+          "module": "core",
+          "names": [
+            {
+              "asname": null,
+              "name": "Engine"
+            }
+          ],
+          "scope_id": "module:pkg/__init__.py",
+          "span": {
+            "column": 0,
+            "end_column": 24,
+            "end_line": 1,
+            "line": 1
+          }
+        }
+      ],
+      "node_count": 9,
+      "path": "pkg/__init__.py",
+      "raises": [],
+      "returns": [],
+      "scope_id": "module:pkg/__init__.py",
+      "sha256": "4f9ef6210d38c4753ac12be4411e15cd8df291c070b507752ef42d321bc4693b",
+      "status": "ok",
+      "syntax_error": null
+    },
+    {
+      "assignments": [],
+      "calls": [],
+      "classes": [],
+      "constructs": [],
+      "counts": {
+        "assignments": 0,
+        "calls": 0,
+        "classes": 0,
+        "constructs": 0,
+        "functions": 0,
+        "imports": 0,
+        "raises": 0,
+        "returns": 0
+      },
+      "diagnostics": [
+        {
+          "code": "syntax_error",
+          "message": "SyntaxError: invalid syntax at line 1, column 12 (parsed with Python 3.12)",
+          "path": "pkg/bad.py",
+          "severity": "error"
+        }
+      ],
+      "docstring": null,
+      "file_id": "file:pkg/bad.py",
+      "functions": [],
+      "imports": [],
+      "node_count": null,
+      "path": "pkg/bad.py",
+      "raises": [],
+      "returns": [],
+      "scope_id": "module:pkg/bad.py",
+      "sha256": "e5c39b5d9e483c96898f2970978fee4d8e5a3814e685d9ab37365a5aa333b5ad",
+      "status": "syntax_error",
+      "syntax_error": {
+        "column": 12,
+        "end_column": 13,
+        "end_line": 1,
+        "line": 1,
+        "message": "invalid syntax"
+      }
+    },
+    {
+      "assignments": [
+        {
+          "annotation": null,
+          "conditional": false,
+          "guards": [],
+          "kind": "assign",
+          "operator": null,
+          "scope_id": "sym:pkg/core.py::Engine.__init__",
+          "span": {
+            "column": 8,
+            "end_column": 26,
+            "end_line": 6,
+            "line": 6
+          },
+          "targets": [
+            {
+              "kind": "attribute",
+              "name": null,
+              "text": "self.speed"
+            }
+          ],
+          "value": "speed"
+        }
+      ],
+      "calls": [
+        {
+          "callee": "os.path.join",
+          "dotted_name": "os.path.join",
+          "has_star_args": false,
+          "has_star_kwargs": false,
+          "keyword_names": [],
+          "positional_count": 2,
+          "scope_id": "sym:pkg/core.py::Engine.run",
+          "span": {
+            "column": 15,
+            "end_column": 49,
+            "end_line": 9,
+            "line": 9
+          }
+        },
+        {
+          "callee": "str",
+          "dotted_name": "str",
+          "has_star_args": false,
+          "has_star_kwargs": false,
+          "keyword_names": [],
+          "positional_count": 1,
+          "scope_id": "sym:pkg/core.py::Engine.run",
+          "span": {
+            "column": 33,
+            "end_column": 48,
+            "end_line": 9,
+            "line": 9
+          }
+        }
+      ],
+      "classes": [
+        {
+          "attributes": [
+            {
+              "annotation": null,
+              "defined_in": "sym:pkg/core.py::Engine.__init__",
+              "name": "speed",
+              "receiver": "instance",
+              "span": {
+                "column": 8,
+                "end_column": 18,
+                "end_line": 6,
+                "line": 6
+              }
+            }
+          ],
+          "bases": [
+            "Base"
+          ],
+          "child_ids": [
+            "sym:pkg/core.py::Engine.__init__",
+            "sym:pkg/core.py::Engine.run"
+          ],
+          "conditional": false,
+          "decorators": [],
+          "docstring": "Doc.",
+          "guards": [],
+          "instance_attribute_names": [
+            "speed"
+          ],
+          "keywords": [],
+          "kind": "class",
+          "method_ids": [
+            "sym:pkg/core.py::Engine.__init__",
+            "sym:pkg/core.py::Engine.run"
+          ],
+          "name": "Engine",
+          "nested_class_ids": [],
+          "parent_id": "module:pkg/core.py",
+          "qualname": "Engine",
+          "span": {
+            "column": 0,
+            "end_column": 49,
+            "end_line": 9,
+            "line": 3
+          },
+          "symbol_id": "sym:pkg/core.py::Engine",
+          "type_params": []
+        }
+      ],
+      "constructs": [],
+      "counts": {
+        "assignments": 1,
+        "calls": 2,
+        "classes": 1,
+        "constructs": 0,
+        "functions": 2,
+        "imports": 1,
+        "raises": 0,
+        "returns": 1
+      },
+      "diagnostics": [],
+      "docstring": null,
+      "file_id": "file:pkg/core.py",
+      "functions": [
+        {
+          "child_ids": [],
+          "class_id": "sym:pkg/core.py::Engine",
+          "conditional": false,
+          "decorators": [],
+          "docstring": null,
+          "global_names": [],
+          "guards": [],
+          "is_async": false,
+          "is_generator": false,
+          "kind": "method",
+          "method_kind": "instance",
+          "name": "__init__",
+          "nonlocal_names": [],
+          "parameters": [
+            {
+              "annotation": null,
+              "default": null,
+              "kind": "positional_or_keyword",
+              "name": "self",
+              "span": {
+                "column": 17,
+                "end_column": 21,
+                "end_line": 5,
+                "line": 5
+              }
+            },
+            {
+              "annotation": "int",
+              "default": "1",
+              "kind": "positional_or_keyword",
+              "name": "speed",
+              "span": {
+                "column": 23,
+                "end_column": 33,
+                "end_line": 5,
+                "line": 5
+              }
+            }
+          ],
+          "parent_id": "sym:pkg/core.py::Engine",
+          "qualname": "Engine.__init__",
+          "return_annotation": "None",
+          "span": {
+            "column": 4,
+            "end_column": 26,
+            "end_line": 6,
+            "line": 5
+          },
+          "symbol_id": "sym:pkg/core.py::Engine.__init__",
+          "type_params": []
+        },
+        {
+          "child_ids": [],
+          "class_id": "sym:pkg/core.py::Engine",
+          "conditional": false,
+          "decorators": [],
+          "docstring": null,
+          "global_names": [],
+          "guards": [],
+          "is_async": true,
+          "is_generator": false,
+          "kind": "method",
+          "method_kind": "instance",
+          "name": "run",
+          "nonlocal_names": [],
+          "parameters": [
+            {
+              "annotation": null,
+              "default": null,
+              "kind": "positional_or_keyword",
+              "name": "self",
+              "span": {
+                "column": 18,
+                "end_column": 22,
+                "end_line": 8,
+                "line": 8
+              }
+            }
+          ],
+          "parent_id": "sym:pkg/core.py::Engine",
+          "qualname": "Engine.run",
+          "return_annotation": null,
+          "span": {
+            "column": 4,
+            "end_column": 49,
+            "end_line": 9,
+            "line": 8
+          },
+          "symbol_id": "sym:pkg/core.py::Engine.run",
+          "type_params": []
+        }
+      ],
+      "imports": [
+        {
+          "conditional": false,
+          "guards": [],
+          "is_wildcard": false,
+          "kind": "import",
+          "level": 0,
+          "module": null,
+          "names": [
+            {
+              "asname": null,
+              "name": "os"
+            }
+          ],
+          "scope_id": "module:pkg/core.py",
+          "span": {
+            "column": 0,
+            "end_column": 9,
+            "end_line": 1,
+            "line": 1
+          }
+        }
+      ],
+      "node_count": 42,
+      "path": "pkg/core.py",
+      "raises": [],
+      "returns": [
+        {
+          "scope_id": "sym:pkg/core.py::Engine.run",
+          "span": {
+            "column": 8,
+            "end_column": 49,
+            "end_line": 9,
+            "line": 9
+          },
+          "value": "os.path.join('a', str(self.speed))"
+        }
+      ],
+      "scope_id": "module:pkg/core.py",
+      "sha256": "009cb245f1236dcf7a8fa12b6739edd60be94025a0c1043f5b521ce4670bc274",
+      "status": "ok",
+      "syntax_error": null
+    }
+  ],
+  "parser_python_version": "3.12",
+  "scan": {
+    "config_fingerprint": "bbb6ed3d61191873e1107dfb68b6a14f5f068a13037246b257a031b9a649576b",
+    "diagnostics": [],
+    "files": [
+      {
+        "decodable": true,
+        "encoding": "utf-8",
+        "file_id": "file:pkg/__init__.py",
+        "is_config": false,
+        "is_test": false,
+        "kind": "python_source",
+        "line_count": 2,
+        "module_candidates": [
+          {
+            "module_name": "pkg",
+            "source_root": "."
+          }
+        ],
+        "path": "pkg/__init__.py",
+        "sha256": "4f9ef6210d38c4753ac12be4411e15cd8df291c070b507752ef42d321bc4693b",
+        "size_bytes": 46
+      },
+      {
+        "decodable": true,
+        "encoding": "utf-8",
+        "file_id": "file:pkg/bad.py",
+        "is_config": false,
+        "is_test": false,
+        "kind": "python_source",
+        "line_count": 1,
+        "module_candidates": [
+          {
+            "module_name": "pkg.bad",
+            "source_root": "."
+          }
+        ],
+        "path": "pkg/bad.py",
+        "sha256": "e5c39b5d9e483c96898f2970978fee4d8e5a3814e685d9ab37365a5aa333b5ad",
+        "size_bytes": 13
+      },
+      {
+        "decodable": true,
+        "encoding": "utf-8",
+        "file_id": "file:pkg/core.py",
+        "is_config": false,
+        "is_test": false,
+        "kind": "python_source",
+        "line_count": 9,
+        "module_candidates": [
+          {
+            "module_name": "pkg.core",
+            "source_root": "."
+          }
+        ],
+        "path": "pkg/core.py",
+        "sha256": "009cb245f1236dcf7a8fa12b6739edd60be94025a0c1043f5b521ce4670bc274",
+        "size_bytes": 197
+      }
+    ],
+    "kind": "projecttrans_rl.repository_scan",
+    "packages": [
+      {
+        "kind": "regular",
+        "name_candidates": [
+          {
+            "module_name": "pkg",
+            "source_root": "."
+          }
+        ],
+        "package_id": "pkg:pkg",
+        "path": "pkg"
+      }
+    ],
+    "root_name": "fixrepo",
+    "schema_version": "1",
+    "skipped": [],
+    "source_roots": [
+      "."
+    ],
+    "stats": {
+      "config_files": 0,
+      "diagnostics": 0,
+      "files": 3,
+      "files_by_kind": {
+        "python_source": 3
+      },
+      "packages": 1,
+      "python_files": 3,
+      "skipped": 0,
+      "skipped_by_reason": {},
+      "test_files": 0
+    },
+    "truncated": false
+  },
+  "schema_version": "1",
+  "stats": {
+    "modules": 3,
+    "modules_by_status": {
+      "ok": 2,
+      "syntax_error": 1
+    },
+    "totals": {
+      "assignments": 2,
+      "calls": 2,
+      "classes": 1,
+      "constructs": 0,
+      "functions": 2,
+      "imports": 2,
+      "raises": 0,
+      "returns": 1
+    }
+  },
+  "truncated": false
+}

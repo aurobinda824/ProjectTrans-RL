@@ -5,6 +5,8 @@ Commands:
                              [--exclude PATTERN ...] [--list-skipped]          (Stage 1)
     projecttrans extract <repo> [--format text|json] [--output FILE] [--config FILE]
                                 [--exclude PATTERN ...]                        (Stage 2)
+    projecttrans resolve <repo> [--format text|json] [--section NAME] [--output FILE]
+                                [--config FILE] [--exclude PATTERN ...]        (Stage 3)
     projecttrans show-config [--config FILE]
     projecttrans version
 
@@ -26,7 +28,16 @@ from pathlib import Path
 from typing import Sequence, TextIO
 
 from .. import __version__
-from ..analyzer import RepositoryAST, ScanError, ScanResult, extract_repository, scan_repository
+from ..analyzer import (
+    ProjectResolution,
+    RepositoryAST,
+    ScanError,
+    ScanResult,
+    extract_repository,
+    resolve_project,
+    scan_repository,
+)
+from ..analyzer.ast_models import to_jsonable
 from ..config import ConfigError, ProjectConfig, load_config
 
 EXIT_OK = 0
@@ -72,6 +83,24 @@ def _build_parser() -> argparse.ArgumentParser:
     ext.add_argument("--format", choices=("text", "json"), default="text", help="Output format (default: text).")
     ext.add_argument("--output", "-o", type=Path, default=None, help="Write output to FILE instead of stdout.")
     ext.add_argument("--exclude", action="append", default=[], metavar="PATTERN", help="Extra ignore pattern (repeatable).")
+
+    res = sub.add_parser(
+        "resolve",
+        help="Static symbol tables, import/name resolution and module/symbol/call graphs.",
+        description="Resolve imports, names and calls statically and build dependency graphs. "
+        "Relationships are static evidence, not runtime truth; ambiguity is reported, not guessed.",
+    )
+    res.add_argument("repo", type=Path, help="Repository root directory.")
+    res.add_argument("--config", type=Path, default=None, help="TOML config file.")
+    res.add_argument("--format", choices=("text", "json"), default="text", help="Output format (default: text).")
+    res.add_argument(
+        "--section",
+        choices=("all", "module-graph", "symbol-graph", "call-graph"),
+        default="all",
+        help="JSON only: emit just one graph (default: everything).",
+    )
+    res.add_argument("--output", "-o", type=Path, default=None, help="Write output to FILE instead of stdout.")
+    res.add_argument("--exclude", action="append", default=[], metavar="PATTERN", help="Extra ignore pattern (repeatable).")
 
     show = sub.add_parser("show-config", help="Print the effective configuration as JSON.")
     show.add_argument("--config", type=Path, default=None, help="TOML config file.")
@@ -174,6 +203,47 @@ def format_extract_text(result: RepositoryAST) -> str:
     return "\n".join(lines) + "\n"
 
 
+def format_resolve_text(result: ProjectResolution) -> str:
+    """Human-readable resolution summary."""
+    st = result.stats()
+
+    def fmt(d: dict) -> str:
+        return ", ".join(f"{k}={v}" for k, v in d.items()) or "none"
+
+    lines = [
+        f"Repository: {result.root_name}",
+        f"Resolution schema: {result.schema_version}   analyzer {result.analyzer_version}   parser: Python {result.parser_python_version}"
+        + ("   TRUNCATED" if result.truncated else ""),
+        "Evidence: static analysis, not runtime truth",
+        f"Modules: {st['modules']}",
+        f"Imports:    {fmt(st['imports'])}",
+        f"References: {fmt(st['references'])}",
+        f"Calls:      {fmt(st['calls'])}",
+        f"Graph edges: module={st['module_graph_edges']} symbol={st['symbol_graph_edges']} call={st['call_graph_edges']}",
+        "",
+        "TRANSLATION DEPENDENCY ORDER (dependencies first; [..] = import cycle; not runtime import order)",
+    ]
+    for group in result.module_graph.dependency_order:
+        lines.append("  " + (f"[{', '.join(group)}]" if len(group) > 1 else group[0]))
+    lines += ["", f"IMPORT CYCLES: {len(result.module_graph.strongly_connected_components)}"]
+    for comp in result.module_graph.strongly_connected_components:
+        lines.append("  " + " <-> ".join(comp))
+    lines += ["", "IMPORTS NOT RESOLVED INSIDE THE REPOSITORY (unresolved/ambiguous/dynamic)"]
+    n = 0
+    for m in result.modules:
+        for i in m.imports:
+            if i.resolution.status.value in ("unresolved", "ambiguous", "dynamic"):
+                n += 1
+                name = f" import {i.name}" if i.name else ""
+                lines.append(f"  {m.path}:{i.span.line}  from {i.module}{name}: {i.resolution.status.value} - {i.resolution.reason}")
+    if not n:
+        lines.append("  (none)")
+    lines += ["", f"DIAGNOSTICS: {len(result.diagnostics)}"]
+    for d in result.diagnostics:
+        lines.append(f"  {d.severity.value.upper():<7} {d.code:<26} {d.path}: {d.message}")
+    return "\n".join(lines) + "\n"
+
+
 def _emit(text: str, output: Path | None, stdout: TextIO) -> None:
     if output is None:
         stdout.write(text)
@@ -228,6 +298,40 @@ def main(argv: Sequence[str] | None = None, stdout: TextIO | None = None, stderr
         _emit(text, args.output, out)
         if ast_result.truncated:
             err.write("projecttrans: warning: extraction truncated by configured limits (see diagnostics)\n")
+            return EXIT_TRUNCATED
+        return EXIT_OK
+
+    if args.command == "resolve":
+        try:
+            repo_ast = extract_repository(args.repo, scanner_config=cfg.scanner, ast_config=cfg.ast)
+        except ScanError as exc:
+            err.write(f"projecttrans: {exc}\n")
+            return EXIT_USAGE
+        resolution = resolve_project(repo_ast, cfg.resolution)
+        if args.format == "json":
+            if args.section == "all":
+                text = resolution.to_json()
+            else:
+                graph = {
+                    "module-graph": resolution.module_graph,
+                    "symbol-graph": resolution.symbol_graph,
+                    "call-graph": resolution.call_graph,
+                }[args.section]
+                payload = {
+                    "schema_version": resolution.schema_version,
+                    "kind": f"projecttrans_rl.{args.section.replace('-', '_')}",
+                    "evidence": "static_analysis_not_runtime_truth",
+                    "root_name": resolution.root_name,
+                    "analyzer_version": resolution.analyzer_version,
+                    "parser_python_version": resolution.parser_python_version,
+                    args.section.replace("-", "_"): to_jsonable(graph),
+                }
+                text = json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+        else:
+            text = format_resolve_text(resolution)
+        _emit(text, args.output, out)
+        if resolution.truncated:
+            err.write("projecttrans: warning: analysis truncated by configured limits (see diagnostics)\n")
             return EXIT_TRUNCATED
         return EXIT_OK
 

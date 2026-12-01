@@ -153,6 +153,31 @@ class AstConfig:
                 raise ConfigError(f"ast.{name} must be > 0")
 
 
+@dataclass(frozen=True)
+class ResolutionConfig:
+    """Symbol/import resolution and graph settings (Stage 3)."""
+
+    max_reexport_depth: int = 32
+    max_mro_depth: int = 32
+    include_external_in_graphs: bool = True
+    order_exclude_evidence: tuple[str, ...] = ("type_checking_only", "lazy")
+    """Module-graph edges carrying any of these evidence tags do not constrain
+    the translation dependency order (they stay in the graph). Allowed:
+    ``type_checking_only``, ``lazy``, ``conditional``, ``import_fallback``.
+    Default excludes function-level (``lazy``) imports: they are needed only
+    by function bodies, not by module-level declarations."""
+
+    def __post_init__(self) -> None:
+        allowed = {"type_checking_only", "lazy", "conditional", "import_fallback"}
+        bad = sorted(set(self.order_exclude_evidence) - allowed)
+        if bad:
+            raise ConfigError(f"resolution.order_exclude_evidence: unknown tag(s) {bad}; allowed {sorted(allowed)}")
+        if self.max_reexport_depth <= 0:
+            raise ConfigError("resolution.max_reexport_depth must be > 0")
+        if self.max_mro_depth <= 0:
+            raise ConfigError("resolution.max_mro_depth must be > 0")
+
+
 _ALLOWED_COMPUTE_DTYPES = ("float16", "float32")
 
 
@@ -209,6 +234,7 @@ class ProjectConfig:
     schema_version: str = CONFIG_SCHEMA_VERSION
     scanner: ScannerConfig = field(default_factory=ScannerConfig)
     ast: AstConfig = field(default_factory=AstConfig)
+    resolution: ResolutionConfig = field(default_factory=ResolutionConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
     generation: GenerationConfig = field(default_factory=GenerationConfig)
 

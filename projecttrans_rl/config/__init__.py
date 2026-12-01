@@ -8,6 +8,7 @@ from .schema import (
     GenerationConfig,
     ModelConfig,
     ProjectConfig,
+    ResolutionConfig,
     ScannerConfig,
 )
 
@@ -18,6 +19,7 @@ __all__ = [
     "GenerationConfig",
     "ModelConfig",
     "ProjectConfig",
+    "ResolutionConfig",
     "ScannerConfig",
     "config_from_dict",
     "load_config",

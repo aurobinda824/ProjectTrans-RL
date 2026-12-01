@@ -28,6 +28,15 @@ from .ast_models import (
     SourceSpan,
 )
 from .extraction import extract_file, extract_repository
+from .resolution_models import (
+    RESOLUTION_SCHEMA_VERSION,
+    ProjectResolution,
+    Resolution,
+    ResolutionStatus,
+    Target,
+    TargetKind,
+)
+from .resolver import resolve_project
 
 from .models import (
     SCAN_SCHEMA_VERSION,
@@ -67,6 +76,13 @@ __all__ = [
     "extract_file",
     "extract_module",
     "extract_repository",
+    "RESOLUTION_SCHEMA_VERSION",
+    "ProjectResolution",
+    "Resolution",
+    "ResolutionStatus",
+    "Target",
+    "TargetKind",
+    "resolve_project",
     "SCAN_SCHEMA_VERSION",
     "FileKind",
     "FileRecord",

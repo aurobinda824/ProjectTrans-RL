@@ -24,6 +24,16 @@ max_expression_chars = 200
 max_docstring_chars = 4000
 record_calls = true
 
+[resolution]
+# Stage 3 static name/import resolution.
+max_reexport_depth = 32
+max_mro_depth = 32
+include_external_in_graphs = true
+# Edges with these evidence tags stay in the graph but do not constrain the
+# translation dependency order. Excluding "lazy" (function-level imports)
+# shrinks the CPython 3.12 stdlib's largest import SCC from 213 to 9 modules.
+order_exclude_evidence = ["type_checking_only", "lazy"]
+
 [model]
 # Fixed project choice. Not loaded before Stage 6.
 model_id = "Qwen/Qwen3-8B"

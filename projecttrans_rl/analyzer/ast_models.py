@@ -20,6 +20,8 @@ from ..diagnostics import Diagnostic
 from .models import ScanResult
 
 AST_SCHEMA_VERSION = "1"
+AST_SCHEMA_REVISION = 2
+"""Additive revision within major version 1; see analyzer/serialization.py."""
 TRUNCATION_SUFFIX = "...[truncated]"
 
 
@@ -121,6 +123,27 @@ class TargetKind(str, Enum):
 class ImportKind(str, Enum):
     IMPORT = "import"
     FROM = "from"
+
+
+class BindingKind(str, Enum):
+    """How a name becomes bound in a scope (Python binding operations)."""
+
+    FUNCTION = "function"
+    CLASS = "class"
+    IMPORT = "import"
+    WILDCARD_IMPORT = "wildcard_import"
+    PARAMETER = "parameter"
+    ASSIGNMENT = "assignment"
+    ANNOTATION = "annotation"
+    """``x: T`` without a value: makes ``x`` local but assigns nothing."""
+    AUG_ASSIGNMENT = "aug_assignment"
+    NAMED_EXPR = "named_expr"
+    FOR_TARGET = "for_target"
+    WITH_TARGET = "with_target"
+    EXCEPT_TARGET = "except_target"
+    MATCH_CAPTURE = "match_capture"
+    DELETE = "delete"
+    TYPE_ALIAS = "type_alias"
 
 
 class ConstructCategory(str, Enum):
@@ -244,6 +267,8 @@ class ImportInfo:
     span: SourceSpan
     guards: tuple[str, ...]
     conditional: bool
+    import_id: str = ""
+    """``import:<path>:<line>:<col>``; referenced by :class:`NameBinding`."""
 
 
 @dataclass(frozen=True)
@@ -277,6 +302,9 @@ class CallInfo:
     keyword_names: tuple[str, ...]
     has_star_args: bool
     has_star_kwargs: bool
+    literal_first_arg: str | None = None
+    """First positional argument when it is a string literal (used to link
+    ``importlib.import_module("x")``); otherwise ``None``."""
 
 
 @dataclass(frozen=True)
@@ -302,6 +330,43 @@ class ConstructNote:
     message: str
     scope_id: str
     span: SourceSpan
+
+
+@dataclass(frozen=True)
+class NameBinding:
+    """One syntactic binding of ``name`` in scope ``scope_id``.
+
+    Comprehension targets and lambda parameters are not recorded: they bind
+    in their own (unrecorded) scopes.
+    """
+
+    name: str
+    kind: BindingKind
+    scope_id: str
+    span: SourceSpan
+    guards: tuple[str, ...]
+    conditional: bool
+    definition_id: str | None = None
+    """Symbol ID for ``function``/``class`` bindings."""
+    import_id: str | None = None
+    imported_name: str | None = None
+    """For ``import`` bindings: the dotted module (``import a.b``) or the
+    imported member name (``from m import n``)."""
+
+
+@dataclass(frozen=True)
+class NameReference:
+    """A name read (``Load``) or a dotted chain such as ``os.path.join``.
+
+    ``inner_bound`` is true when the root name is bound by an enclosing
+    comprehension or lambda, i.e. it is local to that unrecorded scope.
+    """
+
+    name: str
+    dotted: str
+    scope_id: str
+    span: SourceSpan
+    inner_bound: bool = False
 
 
 @dataclass(frozen=True)
@@ -332,6 +397,12 @@ class ModuleAST:
     syntax_error: SyntaxErrorInfo | None = None
     diagnostics: tuple[Diagnostic, ...] = ()
     node_count: int | None = None
+    bindings: tuple[NameBinding, ...] = ()
+    references: tuple[NameReference, ...] = ()
+    dunder_all: tuple[str, ...] | None = None
+    dunder_all_status: str = "absent"
+    """``absent``, ``static`` (literal list/tuple of strings assigned once,
+    unconditionally, possibly extended by literal ``+=``) or ``dynamic``."""
 
     def get_function(self, qualname: str) -> FunctionInfo | None:
         return next((f for f in self.functions if f.qualname == qualname), None)
@@ -349,6 +420,8 @@ class ModuleAST:
             "returns": len(self.returns),
             "raises": len(self.raises),
             "constructs": len(self.constructs),
+            "bindings": len(self.bindings),
+            "references": len(self.references),
         }
 
     def to_dict(self) -> dict[str, Any]:
@@ -374,6 +447,7 @@ class RepositoryAST:
     """Grammar used by ``ast.parse``; newer syntax fails on older interpreters."""
     truncated: bool = False
     schema_version: str = AST_SCHEMA_VERSION
+    schema_revision: int = AST_SCHEMA_REVISION
 
     def get(self, path: str) -> ModuleAST | None:
         return next((m for m in self.modules if m.path == path), None)
@@ -394,6 +468,7 @@ class RepositoryAST:
     def to_dict(self) -> dict[str, Any]:
         return {
             "schema_version": self.schema_version,
+            "schema_revision": self.schema_revision,
             "kind": "projecttrans_rl.ast_extraction",
             "evidence": "static_syntax_only",
             "parser_python_version": self.parser_python_version,
