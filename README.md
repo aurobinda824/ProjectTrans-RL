@@ -30,7 +30,8 @@ equivalence. Every result must be supported by reproducible tests.
 | 1 — Repository scanner | Implemented |
 | 2 — Static AST extraction | Implemented |
 | 3 — Symbol tables, import/name resolution, dependency graphs (plan Stages 3 + 4) | Implemented |
-| 5–12 — Manifest/context, translation, evaluator, dataset, rewards, QLoRA, GRPO, report | **Not implemented** |
+| 5 — Project manifest and token-budgeted context builder | Implemented |
+| 6–12 — Translation, evaluator, dataset, rewards, QLoRA, GRPO, report | **Not implemented** |
 
 Details and known limitations: [`docs/IMPLEMENTATION_NOTES.md`](docs/IMPLEMENTATION_NOTES.md).
 
@@ -49,6 +50,9 @@ projecttrans extract path/to/repo                # static AST facts (text summar
 projecttrans extract path/to/repo --format json -o ast.json
 projecttrans resolve path/to/repo                # symbols, imports, module/symbol/call graphs
 projecttrans resolve path/to/repo --format json --section module-graph -o graph.json
+projecttrans manifest path/to/repo -o analysis/    # versioned, sharded project manifest
+projecttrans inspect analysis/ --module pkg/core.py --depth 2
+projecttrans context analysis/ --repo path/to/repo --module pkg/core.py --max-tokens 8000
 projecttrans show-config --config configs/default.toml
 ```
 

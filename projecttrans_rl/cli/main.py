@@ -7,6 +7,10 @@ Commands:
                                 [--exclude PATTERN ...]                        (Stage 2)
     projecttrans resolve <repo> [--format text|json] [--section NAME] [--output FILE]
                                 [--config FILE] [--exclude PATTERN ...]        (Stage 3)
+    projecttrans manifest <repo> --output DIR [--overwrite] [--config FILE]   (Stage 5)
+    projecttrans inspect <manifest-dir> [--module M] [--symbol ID] [--depth N]
+    projecttrans context <manifest-dir> --repo <repo> --module M [--max-tokens N]
+                         [--format text|json] [--config FILE] [--output FILE]
     projecttrans show-config [--config FILE]
     projecttrans version
 
@@ -101,6 +105,28 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     res.add_argument("--output", "-o", type=Path, default=None, help="Write output to FILE instead of stdout.")
     res.add_argument("--exclude", action="append", default=[], metavar="PATTERN", help="Extra ignore pattern (repeatable).")
+
+    man = sub.add_parser("manifest", help="Analyze a repository and write the versioned, sharded project manifest.")
+    man.add_argument("repo", type=Path, help="Repository root directory.")
+    man.add_argument("--output", "-o", type=Path, required=True, help="Manifest directory to create.")
+    man.add_argument("--overwrite", action="store_true", help="Replace an existing manifest in --output.")
+    man.add_argument("--config", type=Path, default=None, help="TOML config file.")
+    man.add_argument("--exclude", action="append", default=[], metavar="PATTERN", help="Extra ignore pattern (repeatable).")
+
+    ins = sub.add_parser("inspect", help="Query a written manifest without loading the whole repository.")
+    ins.add_argument("manifest", type=Path, help="Manifest directory.")
+    ins.add_argument("--module", help="Module path or node ID: show interface, dependencies and dependants.")
+    ins.add_argument("--symbol", help="Symbol ID: show signature, callers, callees and referencing modules.")
+    ins.add_argument("--depth", type=int, default=1, help="Neighbourhood depth (default 1).")
+
+    ctx = sub.add_parser("context", help="Build a token-budgeted, provenance-tracked context for one module.")
+    ctx.add_argument("manifest", type=Path, help="Manifest directory.")
+    ctx.add_argument("--repo", type=Path, required=True, help="Repository root the manifest was built from.")
+    ctx.add_argument("--module", required=True, help="Target module path or node ID.")
+    ctx.add_argument("--max-tokens", type=int, default=None, help="Override context.max_tokens.")
+    ctx.add_argument("--format", choices=("text", "json"), default="text", help="Output format (default: text).")
+    ctx.add_argument("--config", type=Path, default=None, help="TOML config file.")
+    ctx.add_argument("--output", "-o", type=Path, default=None, help="Write output to FILE instead of stdout.")
 
     show = sub.add_parser("show-config", help="Print the effective configuration as JSON.")
     show.add_argument("--config", type=Path, default=None, help="TOML config file.")
@@ -244,6 +270,37 @@ def format_resolve_text(result: ProjectResolution) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _inspect_text(store, module: str | None, symbol: str | None, depth: int) -> str:
+    lines = [f"Manifest: {store.root_name} (schema {store.schema_version}.{store.schema_revision}); "
+             f"{len(store.modules)} modules"]
+    if module is None and symbol is None:
+        lines.append("Translation order (dependencies first):")
+        for i, g in enumerate(store.translation_order(), 1):
+            lines.append(f"  {i}. " + ", ".join(g))
+    if module is not None:
+        s = store.summary(module)
+        shard = store.module(module)
+        lines += ["", f"Module {s.node_id}  names: {', '.join(s.module_names) or '-'}  ast: {s.ast_status}",
+                  "Interface:"]
+        for sym in shard.interface.symbols:
+            indent = "    " if sym.parent_id else "  "
+            lines.append(f"{indent}{sym.signature}   [{sym.kind}, {sym.visibility}, L{sym.span.line}]")
+        for title, sub in (("Dependencies", store.dependencies(module, depth)), ("Dependants", store.dependents(module, depth))):
+            lines.append(f"{title} (depth {depth}):")
+            lines += [f"  {n}  (distance {sub.depth_of[n]})" for n in sub.nodes[1:]] or ["  (none)"]
+    if symbol is not None:
+        sym = store.symbol(symbol)
+        if sym is None:
+            raise KeyError(f"unknown symbol {symbol!r}")
+        lines += ["", f"Symbol {sym.symbol_id}", f"  {sym.signature}   ({sym.path}:{sym.span.line}-{sym.span.end_line})"]
+        for title, direction in (("Callees", "out"), ("Callers", "in")):
+            sub = store.call_neighbourhood(symbol, depth, direction=direction)
+            lines.append(f"{title} (depth {depth}):")
+            lines += [f"  {e.source} -> {e.target}  [{e.kind}, {e.status.value}]" for e in sub.edges] or ["  (none)"]
+        lines.append("Referenced from modules: " + (", ".join(store.referencing_modules(symbol)) or "(none)"))
+    return "\n".join(lines) + "\n"
+
+
 def _emit(text: str, output: Path | None, stdout: TextIO) -> None:
     if output is None:
         stdout.write(text)
@@ -266,7 +323,7 @@ def main(argv: Sequence[str] | None = None, stdout: TextIO | None = None, stderr
         return EXIT_OK
 
     try:
-        cfg = _load(args.config, getattr(args, "exclude", ()))
+        cfg = _load(getattr(args, "config", None), getattr(args, "exclude", ()))
     except ConfigError as exc:
         err.write(f"projecttrans: config error: {exc}\n")
         return EXIT_USAGE
@@ -333,6 +390,68 @@ def main(argv: Sequence[str] | None = None, stdout: TextIO | None = None, stderr
         if resolution.truncated:
             err.write("projecttrans: warning: analysis truncated by configured limits (see diagnostics)\n")
             return EXIT_TRUNCATED
+        return EXIT_OK
+
+    if args.command == "manifest":
+        from ..analyzer.manifest import ManifestError, build_manifest, write_manifest
+
+        try:
+            repo_ast = extract_repository(args.repo, scanner_config=cfg.scanner, ast_config=cfg.ast)
+        except ScanError as exc:
+            err.write(f"projecttrans: {exc}\n")
+            return EXIT_USAGE
+        resolution = resolve_project(repo_ast, cfg.resolution)
+        try:
+            data = build_manifest(resolution, repo_ast, cfg.context.redaction_patterns)
+            out_dir = write_manifest(data, args.output, overwrite=args.overwrite)
+        except ManifestError as exc:
+            err.write(f"projecttrans: {exc}\n")
+            return EXIT_USAGE
+        st = resolution.stats()
+        out.write(f"Wrote manifest for {resolution.root_name} to {out_dir}: {st['modules']} modules, "
+                  f"{st['import_cycles']} import cycles, {len(resolution.module_graph.dependency_order)} order groups\n")
+        if resolution.truncated:
+            err.write("projecttrans: warning: analysis truncated by configured limits (see diagnostics)\n")
+            return EXIT_TRUNCATED
+        return EXIT_OK
+
+    if args.command == "inspect":
+        from ..analyzer.manifest import ManifestError
+        from ..analyzer.store import AnalysisStore
+
+        try:
+            store = AnalysisStore.open(args.manifest)
+        except ManifestError as exc:
+            err.write(f"projecttrans: {exc}\n")
+            return EXIT_USAGE
+        try:
+            out.write(_inspect_text(store, args.module, args.symbol, args.depth))
+        except KeyError as exc:
+            err.write(f"projecttrans: {exc.args[0]}\n")
+            return EXIT_USAGE
+        return EXIT_OK
+
+    if args.command == "context":
+        from ..analyzer.manifest import ManifestError
+        from ..analyzer.store import AnalysisStore
+        from ..context import ContextError, build_context
+
+        ccfg = cfg.context if args.max_tokens is None else dataclasses.replace(cfg.context, max_tokens=args.max_tokens)
+        try:
+            store = AnalysisStore.open(args.manifest)
+            bundle = build_context(store, args.repo, args.module, ccfg)
+        except (ManifestError, ContextError) as exc:
+            err.write(f"projecttrans: {exc}\n")
+            return EXIT_USAGE
+        if args.format == "json":
+            text = bundle.to_json()
+        else:
+            text = bundle.render() + (
+                f"\n# context: {bundle.used_tokens}/{bundle.max_tokens} tokens ({bundle.token_counter}); "
+                f"{len(bundle.items)} items, {len(bundle.omitted)} omitted; redactions: "
+                f"{sum(bundle.redactions.values())}\n"
+            )
+        _emit(text, args.output, out)
         return EXIT_OK
 
     parser.error(f"unknown command {args.command!r}")

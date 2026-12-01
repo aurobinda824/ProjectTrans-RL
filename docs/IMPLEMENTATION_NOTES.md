@@ -443,7 +443,104 @@ deliberately changed (`approximate_mro` evidence → `c3_mro`; unknown
 wildcard origin `ambiguous` → `unresolved` + `possible_origins`); both
 replacements are stricter.
 
+## Stage 5 — Project manifest and context builder (implemented)
+
+### Manifest (`analyzer/manifest.py`, `analyzer/store.py`)
+
+`build_manifest(resolution, repo_ast, redaction_patterns)` +
+`write_manifest(data, dir, overwrite=False)` write the sharded layout
+recommended by the audit (compact, sorted JSON; no absolute paths;
+schema `"1"` revision 1, `kind = projecttrans_rl.project_manifest`):
+
+| File | Content |
+|---|---|
+| `manifest.json` | header (versions, config fingerprints), scanned files, skipped entries (names only), module index/entries, module summaries, module graph + translation order, symbol directory (`InterfaceSymbol`), reverse reference index (target → referencing modules), diagnostics, redaction counts, SHA-256 of every other file |
+| `graphs.json` | call graph and symbol-reference graph |
+| `modules/<sha256(node_id)[:24]>.json` | per-module shard: `ModuleInterface` (rendered static signatures, spans, visibility, `__all__` membership, construct notes), scope tables, imports, references grouped per (scope, name, resolution) with positions (builtin/`local_inner` records counted, not stored), calls |
+
+Interfaces cover module-level functions/classes/variables/imports and class
+members (methods, class-body and `self`/`cls` attributes); nested functions
+and local classes are excluded. Interface text (signatures, docstrings,
+decorators) is **redacted** before writing because the manifest is the
+artifact exported to Kaggle. Writing refuses symlinks, non-manifest
+non-empty directories, and existing manifests unless `overwrite`.
+
+`AnalysisStore.open(dir)` verifies kind/version and checksums, keeps the
+header, graphs and forward/reverse adjacency in memory and loads shards
+lazily (LRU, checksum-verified). Queries: `summary`, `module`, `symbol`,
+`translation_order`, `dependencies`/`dependents(depth, statuses, kinds,
+max_nodes)`, `call_neighbourhood(direction="out"|"in")`,
+`referencing_modules`, `references_to(target)` (reads only indexed shards).
+
+### Context builder (`context/`)
+
+`build_context(store, repo_root, module, ContextConfig, counter=None,
+translated_interfaces=None) -> ContextBundle` for one translation unit
+(a module). Items, by priority tier: 0 target source (required; re-read
+with `read_file_in_repository`, SHA-256 checked against the manifest);
+1 construct notes, target overview (order position, cycle, direct
+deps/dependants), configured conventions; 2 interfaces of dependency
+symbols the target actually uses (a used class brings its visible members)
+and caller-supplied translated dependency interfaces; 3 remaining public
+interface of direct dependencies; 4 dependants and the target symbols each
+uses; 5 interfaces at depth 2..`dependency_depth`; 6 project translation
+order. Items are considered in `(priority, section, id)` order and
+included whole if they fit; omitted items are listed with a reason
+(`budget_exceeded`, `test_module_excluded`, `max_dependants`). If the
+required source does not fit, `ContextBudgetError` — it is never truncated.
+
+Every item has `Provenance` (`fact_kind`, source, path, symbol ID, line
+range, file SHA-256 for sources); every rendered interface line carries
+`# path:start-end`. Fact kinds: `static` (analysis), `configured`
+(conventions), `generated` (caller-supplied translated artifacts,
+unverified); `inferred` is reserved and never produced. All text passes
+through `Redactor` (built-in patterns for private keys, AWS/GitHub/HF/Slack/
+`sk-` tokens, JWTs and credential-named string assignments incl. annotated
+assignments, kwargs and dict keys; plus `context.redaction_patterns`);
+redaction is idempotent and counted per rule.
+
+Token counting is pluggable (`TokenCounter`); the default
+`ApproxTokenCounter` uses `ceil(chars / chars_per_token)` with 3.0 —
+deliberately conservative and **not validated against the Qwen3
+tokenizer** (Stage 6 must measure it or plug in the tokenizer via
+`CallableTokenCounter`; the counter name is recorded in each bundle).
+
+CLI: `projecttrans manifest <repo> -o DIR [--overwrite]`,
+`projecttrans inspect DIR [--module M] [--symbol ID] [--depth N]`,
+`projecttrans context DIR --repo REPO --module M [--max-tokens N] [--format text|json]`.
+
+### Tests
+
+`tests/test_manifest.py` (10), `tests/test_context.py` (16). Full suite:
+237 passed, 1 version-specific skip on CPython 3.11, 3.12, 3.14.
+
+### Measurements (CPython 3.12 stdlib, 683 modules)
+
+Manifest write 8.7 s, 168 MB total (`manifest.json` 22 MB, `graphs.json`
+27 MB, 683 shards). `AnalysisStore.open` 1.8 s (was 53 s before caching
+per-class type hints in the JSON reader). Context build 0.1–0.6 s;
+`dependents(depth=2)` 0.1 ms. Sources of `asyncio/tasks.py` (≈12.5k
+estimated tokens) and `typing.py` (≈39.6k) exceed the default 8000-token
+budget; `typing.py` exceeds even 32k.
+
+### Known limitations
+
+- **Whole-module translation units can exceed the budget**; such modules
+  are refused, not truncated. Stage 6 needs a larger budget, the real
+  tokenizer, or an explicit, documented sub-module unit strategy.
+- **Token estimate unvalidated** against the Qwen3 tokenizer.
+- **Manifest size**: string interning / slimmer scope tables (audit
+  estimate ≈10 MB for references) are not implemented; shards still hold
+  full scope tables and call records.
+- **Redaction is pattern-based** best effort; secrets in non-matching forms
+  can pass. Stage 2/3 JSON (`extract`, `resolve`) is not redacted and should
+  not be exported.
+- Interfaces are static signatures only (no inferred descriptions);
+  dependants list only symbols resolved statically (`partial`/`ambiguous`
+  uses may be missed).
+- Prompt construction, chat templates and generation are Stage 6.
+
 ## Not implemented
 
-Stages 5–12 (versioned project manifest/context builder, translation, evaluator/sandbox, dataset, rewards,
+Stages 6–12 (translation, evaluator/sandbox, dataset, rewards,
 QLoRA, GRPO, final evaluation). No model code, notebooks or training exist.

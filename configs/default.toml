@@ -34,6 +34,21 @@ include_external_in_graphs = true
 # shrinks the CPython 3.12 stdlib's largest import SCC from 213 to 9 modules.
 order_exclude_evidence = ["type_checking_only", "lazy"]
 
+[context]
+# Stage 5 context selection for one translation unit.
+max_tokens = 8000
+chars_per_token = 3.0          # approximate counter; conservative for code
+dependency_depth = 2
+include_dependants = true
+max_dependants = 20
+include_test_modules = false
+include_private_symbols = false
+include_docstrings = true
+include_project_overview = true
+target_language = "C++17"
+conventions = ""
+redaction_patterns = []
+
 [model]
 # Fixed project choice. Not loaded before Stage 6.
 model_id = "Qwen/Qwen3-8B"

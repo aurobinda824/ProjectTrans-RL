@@ -23,6 +23,7 @@ and ``CallInfo.literal_first_arg``.
 from __future__ import annotations
 
 import dataclasses
+import functools
 import json
 import types
 import typing
@@ -66,18 +67,29 @@ def _convert(tp: Any, value: Any) -> Any:
     return value
 
 
+@functools.lru_cache(maxsize=None)
+def _plan(cls: type) -> tuple[tuple[str, Any, bool], ...]:
+    """(field name, resolved type hint, required) per init field; computed
+    once per class because ``typing.get_type_hints`` is expensive."""
+    hints = typing.get_type_hints(cls)
+    out = []
+    for f in dataclasses.fields(cls):
+        if f.name.startswith("_") or not f.init:
+            continue
+        required = f.default is dataclasses.MISSING and f.default_factory is dataclasses.MISSING  # type: ignore[misc]
+        out.append((f.name, hints[f.name], required))
+    return tuple(out)
+
+
 def from_jsonable(cls: type[T], data: dict[str, Any]) -> T:
     """Build dataclass ``cls`` from JSON data. Unknown keys are ignored;
     missing fields take their defaults (a missing required field raises)."""
-    hints = typing.get_type_hints(cls)
     kwargs = {}
-    for f in dataclasses.fields(cls):  # type: ignore[arg-type]
-        if f.name.startswith("_") or not f.init:
-            continue
-        if f.name in data:
-            kwargs[f.name] = _convert(hints[f.name], data[f.name])
-        elif f.default is dataclasses.MISSING and f.default_factory is dataclasses.MISSING:  # type: ignore[misc]
-            raise SchemaCompatibilityError(f"{cls.__name__}: required field {f.name!r} missing")
+    for name, hint, required in _plan(cls):
+        if name in data:
+            kwargs[name] = _convert(hint, data[name])
+        elif required:
+            raise SchemaCompatibilityError(f"{cls.__name__}: required field {name!r} missing")
     return cls(**kwargs)
 
 

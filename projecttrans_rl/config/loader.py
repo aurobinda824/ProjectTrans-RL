@@ -9,6 +9,7 @@ from typing import Any, TypeVar
 
 from .schema import (
     AstConfig,
+    ContextConfig,
     ConfigError,
     GenerationConfig,
     ModelConfig,
@@ -23,6 +24,7 @@ _SECTIONS: dict[str, type] = {
     "scanner": ScannerConfig,
     "ast": AstConfig,
     "resolution": ResolutionConfig,
+    "context": ContextConfig,
     "model": ModelConfig,
     "generation": GenerationConfig,
 }

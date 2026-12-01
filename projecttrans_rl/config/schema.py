@@ -178,6 +178,50 @@ class ResolutionConfig:
             raise ConfigError("resolution.max_mro_depth must be > 0")
 
 
+@dataclass(frozen=True)
+class ContextConfig:
+    """Project-context selection for one translation unit (Stage 5).
+
+    ``chars_per_token`` drives the default *approximate* token counter used
+    when no model tokenizer is available locally; 3.0 is deliberately
+    conservative for code (it over-estimates tokens). Stage 6 should plug in
+    the real Qwen tokenizer and record which counter was used.
+    """
+
+    max_tokens: int = 8000
+    chars_per_token: float = 3.0
+    dependency_depth: int = 2
+    include_dependants: bool = True
+    max_dependants: int = 20
+    include_test_modules: bool = False
+    include_private_symbols: bool = False
+    include_docstrings: bool = True
+    include_project_overview: bool = True
+    target_language: str = "C++17"
+    conventions: str = ""
+    """Target-language project conventions (configured text, not analysis)."""
+    redaction_patterns: tuple[str, ...] = ()
+    """Extra regular expressions whose matches are replaced before any text
+    enters the context (in addition to the built-in secret patterns)."""
+
+    def __post_init__(self) -> None:
+        import re
+
+        if self.max_tokens <= 0:
+            raise ConfigError("context.max_tokens must be > 0")
+        if self.chars_per_token <= 0:
+            raise ConfigError("context.chars_per_token must be > 0")
+        if self.dependency_depth < 1:
+            raise ConfigError("context.dependency_depth must be >= 1")
+        if self.max_dependants < 0:
+            raise ConfigError("context.max_dependants must be >= 0")
+        for p in self.redaction_patterns:
+            try:
+                re.compile(p)
+            except re.error as exc:
+                raise ConfigError(f"context.redaction_patterns: invalid regex {p!r}: {exc}") from exc
+
+
 _ALLOWED_COMPUTE_DTYPES = ("float16", "float32")
 
 
@@ -235,6 +279,7 @@ class ProjectConfig:
     scanner: ScannerConfig = field(default_factory=ScannerConfig)
     ast: AstConfig = field(default_factory=AstConfig)
     resolution: ResolutionConfig = field(default_factory=ResolutionConfig)
+    context: ContextConfig = field(default_factory=ContextConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
     generation: GenerationConfig = field(default_factory=GenerationConfig)
 

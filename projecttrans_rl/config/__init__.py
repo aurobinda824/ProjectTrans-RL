@@ -3,6 +3,7 @@
 from .loader import config_from_dict, load_config
 from .schema import (
     AstConfig,
+    ContextConfig,
     CONFIG_SCHEMA_VERSION,
     ConfigError,
     GenerationConfig,
@@ -14,6 +15,7 @@ from .schema import (
 
 __all__ = [
     "AstConfig",
+    "ContextConfig",
     "CONFIG_SCHEMA_VERSION",
     "ConfigError",
     "GenerationConfig",
