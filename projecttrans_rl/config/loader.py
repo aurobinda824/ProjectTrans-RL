@@ -16,6 +16,7 @@ from .schema import (
     ProjectConfig,
     ResolutionConfig,
     ScannerConfig,
+    TranslationConfig,
 )
 
 T = TypeVar("T")
@@ -27,6 +28,7 @@ _SECTIONS: dict[str, type] = {
     "context": ContextConfig,
     "model": ModelConfig,
     "generation": GenerationConfig,
+    "translation": TranslationConfig,
 }
 
 

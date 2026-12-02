@@ -11,6 +11,7 @@ from .schema import (
     ProjectConfig,
     ResolutionConfig,
     ScannerConfig,
+    TranslationConfig,
 )
 
 __all__ = [
@@ -23,6 +24,7 @@ __all__ = [
     "ProjectConfig",
     "ResolutionConfig",
     "ScannerConfig",
+    "TranslationConfig",
     "config_from_dict",
     "load_config",
 ]

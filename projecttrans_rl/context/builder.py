@@ -29,7 +29,7 @@ import dataclasses
 import hashlib
 import os
 import re
-from typing import Mapping
+from typing import Collection, Mapping
 
 from ..analyzer.manifest import InterfaceSymbol, ModuleShard
 from ..analyzer.safe_io import UnsafePathError, decode_python_source, read_file_in_repository
@@ -108,7 +108,15 @@ def read_verified_source(store: AnalysisStore, repo_root: str | os.PathLike[str]
 
 class _Builder:
     def __init__(self, store: AnalysisStore, repo_root: str | os.PathLike[str], cfg: ContextConfig,
-                 counter: TokenCounter, translated: Mapping[str, str] | None) -> None:
+                 counter: TokenCounter, translated: Mapping[str, str] | None,
+                 sections: Collection[str] | None = None) -> None:
+        if sections is not None:
+            bad = sorted(set(sections) - set(SECTION_ORDER))
+            if bad:
+                raise ContextError(f"unknown context section(s) {bad}; known: {list(SECTION_ORDER)}")
+            if "target_source" not in sections:
+                raise ContextError("the target_source section is required in every context")
+        self.sections = None if sections is None else tuple(s for s in SECTION_ORDER if s in set(sections))
         self.store = store
         self.repo_root = os.path.realpath(repo_root)
         self.cfg = cfg
@@ -319,6 +327,12 @@ class _Builder:
                 self.omitted.append(OmittedItem(
                     f"dependency:{what}@{imp.span.line}", "dependency_used_interfaces", 2, None,
                     f"{imp.resolution.status.value}_dependency", imp.resolution.reason or ""))
+        if self.sections is not None:
+            # Sections outside the requested set are not candidates at all
+            # (an experimental condition, not a budget decision): they are
+            # neither included nor listed as omitted.
+            candidates = [c for c in candidates if c.section in self.sections]
+            self.omitted = [o for o in self.omitted if o.section in self.sections]
         return self.assemble(node, summary, candidates)
 
     def overflow(self, node: str, path: str, tokens: int) -> ContextBudgetError:
@@ -419,6 +433,7 @@ class _Builder:
             included_count=len(included),
             excluded_count=len(omitted),
             exclusion_reasons=dict(sorted(reasons.items())),
+            sections=self.sections,
         )
 
 
@@ -430,6 +445,7 @@ def build_context(
     *,
     counter: TokenCounter | None = None,
     translated_interfaces: Mapping[str, str] | None = None,
+    sections: Collection[str] | None = None,
 ) -> ContextBundle:
     """Build a bounded, provenance-tracked context for ``module`` (node ID
     or repository-relative path).
@@ -437,10 +453,14 @@ def build_context(
     ``translated_interfaces`` maps dependency node IDs to previously
     generated target-language interface text; it is included as
     ``generated`` (unverified) facts.
+
+    ``sections`` restricts candidate items to these section names (must
+    include ``target_source``); ``None`` means all sections. Used by the
+    Stage 7 context conditions. Budgeting is identical either way.
     """
     cfg = config or ContextConfig()
     return _Builder(store, repo_root, cfg, counter or ApproxTokenCounter(cfg.chars_per_token),
-                    translated_interfaces).build(module)
+                    translated_interfaces, sections).build(module)
 
 
 def build_context_result(
@@ -451,13 +471,14 @@ def build_context_result(
     *,
     counter: TokenCounter | None = None,
     translated_interfaces: Mapping[str, str] | None = None,
+    sections: Collection[str] | None = None,
 ) -> ContextBundle | ContextBudgetExceeded:
     """Like :func:`build_context`, but returns the structured
     ``context_budget_exceeded`` record instead of raising when the target
     source alone does not fit. Other errors still raise ``ContextError``."""
     try:
         return build_context(store, repo_root, module, config, counter=counter,
-                             translated_interfaces=translated_interfaces)
+                             translated_interfaces=translated_interfaces, sections=sections)
     except ContextBudgetError as exc:
         if exc.result is None:
             raise

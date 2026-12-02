@@ -32,10 +32,11 @@ __all__ = [
 ]
 
 CONTEXT_SCHEMA_VERSION = "1"
-CONTEXT_SCHEMA_REVISION = 2
+CONTEXT_SCHEMA_REVISION = 3
 """Revision 2 (Stage 6): tokenizer metadata, assembled/remaining tokens,
 token breakdown, exclusion counts, ``OmittedItem.detail``, structured
-``context_budget_exceeded`` results. Additive only."""
+``context_budget_exceeded`` results. Revision 3 (Stage 7): ``sections``
+(the section filter of an experimental context condition). Additive only."""
 
 SECTION_ORDER = (
     "target_source",
@@ -180,6 +181,8 @@ class ContextBundle:
     included_count: int = 0
     excluded_count: int = 0
     exclusion_reasons: dict[str, int] | None = None
+    sections: tuple[str, ...] | None = None
+    """Section filter used to build this bundle (``None`` = all sections)."""
 
     status: str = "ok"
 

@@ -63,3 +63,17 @@ def test_exact_context_with_qwen(qwen, make_repo, tmp_path):
     assert b.token_counts_exact and b.tokenizer["resolved_revision"] == PINNED
     assert b.assembled_tokens == qwen.count(b.render()) <= 200
     assert b.items[0].tokens == qwen.count(f"### {b.items[0].title}\n{b.items[0].text.rstrip()}\n")
+
+
+def test_chat_template_prompt_counting(qwen):
+    """Stage 7: exact prompt length under the Qwen3 chat template."""
+    msgs = [{"role": "system", "content": "You translate Python to C++17."},
+            {"role": "user", "content": "Translate `def f(): return 1`."}]
+    plain = sum(qwen.count(m["content"]) for m in msgs)
+    off = qwen.count_chat(msgs, enable_thinking=False)
+    on = qwen.count_chat(msgs, enable_thinking=True)
+    assert off > plain and on > plain
+    text = qwen.render_chat(msgs, enable_thinking=False)
+    assert text.rstrip().endswith("</think>")          # empty think block when thinking is disabled
+    assert "<think>" not in qwen.render_chat(msgs, enable_thinking=True).split("<|im_start|>assistant")[-1]
+    assert off > on                                      # the empty think block costs tokens

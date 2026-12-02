@@ -743,7 +743,124 @@ the `files_sha256` in the identity detects changed files.
 - Experiment sample: 14 modules from 2 repositories — indicative, not a
   benchmark.
 
+## Stage 7 — Baseline translation (implemented locally; Kaggle run pending)
+
+The pipeline is built and tested locally with a mock provider and exact-tokenizer dry runs. **The real
+Qwen3-8B baseline has not been run yet.** It needs a CUDA GPU with enough memory, and the local machine
+has a 4 GiB RTX 3050, which is too small for 8B in 4-bit. Run `notebooks/03_translation_baseline.ipynb`
+on Kaggle. No translation-quality results exist yet.
+
+### Budget policy (decided at Stage 6 review)
+
+- `context.max_tokens = 16000` is the default. `context.experimental_max_tokens = 32000` is the ceiling.
+  `ProjectConfig` enforces it for `max_tokens` and every `budget_ladder` entry, so loaded configs and the
+  CLI `--max-tokens 40000` are rejected. Standalone `ContextConfig` objects used for analysis are not capped.
+- `model.context_window = 40960` is `max_position_embeddings` at the pinned revision (verified; no
+  `rope_scaling`). Loading a config checks `context.max_tokens + generation.max_new_tokens <= context_window`.
+  The runner also checks the exact chat-template prompt + `max_new_tokens` before every generation and
+  records `prompt_too_long` when it doesn't fit.
+- `generation.max_new_tokens` defaults to 4096 (was 2048).
+
+### Components
+
+| module | responsibility |
+|---|---|
+| `translator/prompts.py` | `PROMPT_VERSION = "translate-module-v1"`; conditions A/B/C; identical system prompt for all conditions; retry note |
+| `translator/output.py` | delimited output format (JSON metadata + header + source); validation; recoverable vs non-recoverable error codes |
+| `translator/provider.py` | `TranslationProvider` protocol, `GenerationSettings`/`GenerationResult`, `MockProvider`, `PromptCountingProvider` (dry run) |
+| `translator/hf_qwen.py` | `QwenHFProvider`: lazy imports; NF4 + FP16 compute; `device_map={"": 0}`; pinned revision; `trust_remote_code=False`; SDPA; peak memory and latency per generation; `runtime_report()` |
+| `translator/tokenizer.py` | `render_chat` / `count_chat`: exact prompt length under the Qwen3 chat template (`enable_thinking` passed through) |
+| `environment/workspace.py` | `plan_layout` (module name → `include/<pkg>/<mod>.hpp`, `src/<pkg>/<mod>.cpp`, namespace `pkg::mod`); `TranslationWorkspace` (path validation, symlink refusal, atomic writes) |
+| `environment/runner.py` | `translate_project`: dependency order, per-condition context, budget/window checks, retry policy, validated writes, `results.jsonl` / `summary.json` / `metadata.json` / `MIGRATION_MAP.json` |
+| `experiments/translation_baseline.py` | `run_baseline_comparison`: A/B/C with identical settings → `comparison.json` + `report.md` |
+| `analyzer/pipeline.py` | `analyze_to_manifest` (scan → extract → resolve → manifest) for notebooks |
+| `context/builder.py` | new `sections=` filter (context schema revision 3, additive). Filtered-out sections are not candidates, so they are neither included nor listed as omitted |
+| CLI | `projecttrans translate <manifest> --repo R --out D [--condition A/B/C] [--provider dry-run|qwen]` |
+
+### Conditions (only the context variable changes)
+
+| | sections | dependency include paths |
+|---|---|---|
+| A `source_only` | `target_source` | no (own paths only) |
+| B `manifest` | + `target_notes`, `target_overview`, `project_overview` | yes |
+| C `project_context` | all except `conventions` (+ dependency/dependant/neighbourhood interfaces, headers generated earlier in this run) | yes |
+
+Configured conventions go into the shared system prompt, so all conditions get them.
+
+### Output contract and safety
+
+- The model never supplies a path. Paths come from `plan_layout` and are validated again by the workspace:
+  no absolute paths, `..`, empty or unsafe components, or symlinked components. Layout collisions,
+  including case-only ones, raise `LayoutError`. Modules with non-identifier names are `skipped/unmappable`.
+- Rejected outputs: missing, duplicate, unknown or out-of-order markers; invalid metadata JSON or schema;
+  wrong `module_id`, `action` or `schema_version`; empty files; control characters; `#include` with an
+  absolute path or `..`; files over `max_file_bytes`; responses over `max_response_chars`; unterminated
+  `<think>`. Nothing is written unless validation passes.
+- Tolerated, but recorded as warnings: one code fence wrapping a section, text outside the markers,
+  unknown metadata keys, a header without an include guard, a source that doesn't include its own header.
+- Retries happen only for recoverable format errors, up to `translation.max_attempts` (default 2). Each
+  retry appends a validator note to the user message, because greedy decoding of an unchanged prompt
+  would repeat the same answer. Truncation (`finish_reason == "length"`), provider errors (e.g. CUDA OOM),
+  budget/window errors and oversized files are never retried.
+- Raw responses are stored as text in `responses/`. They are untrusted and are never compiled or run.
+- Test modules are skipped and never enter prompts (covered by a test).
+
+### Determinism and recorded metadata
+
+- Greedy decoding by default. The model's `generation_config.json` samples (T=0.6, top_k=20), and recent
+  Transformers versions fill "unset" fields from it; `do_sample=False` can't be told apart from unset.
+  So `QwenHFProvider` replaces `model.generation_config` with an explicit config and records the effective
+  config for each attempt.
+- Every run's `metadata.json` holds: condition and sections; prompt and output-schema versions; generation
+  settings (including `enable_thinking`); provider metadata (model ID, requested/resolved revision,
+  quantization, device and capability, load time and memory, package versions); the context counter
+  identity; the full config and its fingerprint; the manifest SHA-256; and the git commit (`+dirty` when
+  the tree is modified; can be overridden with `PROJECTTRANS_GIT_COMMIT`).
+- Mock runs are byte-for-byte deterministic (tested).
+
+### Metrics (validity only)
+
+`summary.json` reports:
+- status counts and skip reasons
+- `valid_output_rate` (written / generated), first-attempt vs after-retry validity, error and warning codes
+- mean/max prompt and context tokens, completion tokens, generation seconds
+- declared unsupported features and *declared* public-symbol coverage (the model's self-report against the
+  analyzer's public names; not verified)
+
+`compiled` and `tests` are always `"not_evaluated"` until Stage 8. A status of `written` does not mean the
+output is correct.
+
+### Measurements (local dry run, exact Qwen3 chat template, no generation)
+
+See `docs/experiments/stage7_translation_baseline/`.
+- Sample project, mean prompt tokens: A 850.5, B 994.75, C 1512. Real C prompts will be larger, because
+  the dry run has no generated headers.
+- Fixed prompt overhead: 952–1235 tokens.
+- At 32K, the largest prompt was 33033 tokens, so prompt + 4096 = 37129 ≤ 40960.
+- For large modules, output length binds before input length; to be confirmed on Kaggle.
+
+### Tests
+
+`tests/test_translation_output.py`, `test_workspace.py`, `test_translation_runner.py` and
+`test_translation_config.py` add 88 tests. They cover all three conditions end to end on
+`examples/tiny_geometry`, the retry policy, truncation, provider errors, budget/window failures, skips,
+path safety, determinism, the 16K/32K policy, and that importing the package doesn't import the ML stack.
+One opt-in test exercises the real chat template (`PROJECTTRANS_RUN_TOKENIZER_TESTS=1`).
+
+### Known limitations
+
+- **No real Qwen3-8B output yet.** T4 memory and latency at 16K/32K are unmeasured. The notebook runs a
+  single-module smoke test first.
+- `QwenHFProvider.load` / `generate` are not exercised by local tests (no GPU, no torch). Only their pure
+  helpers are.
+- Namespaces mirror module paths (`geometry::vector::Vec2`), which is verbose but deterministic.
+  Re-exports in `__init__` are left to the model.
+- There is no build configuration (CMake) yet. That belongs to the Stage 8 evaluator.
+- Generated headers used as context in condition C are unverified `generated` facts. An early error
+  propagates to the modules that depend on it.
+- Oversized modules end as `context_budget_exceeded`. The Stage 6 partition plan isn't wired into the runner.
+- `tiny_geometry` is one tiny, self-authored project. It supports pipeline validation, not statistical claims.
+
 ## Not implemented
 
-Stages 7–13 (translation, evaluator/sandbox, dataset, rewards,
-QLoRA, GRPO, final evaluation). No model code, notebooks or training exist.
+Stages 8–13: evaluator/sandbox, dataset, rewards, QLoRA, GRPO, final evaluation. No training code exists.

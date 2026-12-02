@@ -1,5 +1,10 @@
-"""Translation provider interface and Qwen/HF implementation (Stage 6).
+"""Translation providers, prompts and structured output (Stage 7).
 
-Not implemented yet. This package is a placeholder created in Stage 0 so the
-architecture boundaries in CLAUDE.md exist from the start.
+* :mod:`.prompts` - versioned prompt template and context conditions A/B/C.
+* :mod:`.output` - output format, parsing and validation.
+* :mod:`.provider` - provider protocol, mock and prompt-counting providers.
+* :mod:`.hf_qwen` - Qwen3-8B 4-bit provider (lazy ML imports; Kaggle GPU).
+* :mod:`.tokenizer` - optional exact Qwen3 tokenizer (Stage 6).
+
+Importing this package never imports torch/transformers.
 """

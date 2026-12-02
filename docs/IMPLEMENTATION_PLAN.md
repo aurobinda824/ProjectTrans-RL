@@ -141,6 +141,10 @@ translatable when their dependencies are unresolved.
 
 ## Stage 7 --- Baseline translation (formerly Stage 6)
 
+Budget decision (Stage 6 review): 16K tokens is the initial default context
+budget and 32K the experimental maximum (enforced in configuration); context +
+`max_new_tokens` must fit the model window (40960 at the pinned revision).
+
 Create a provider interface and a Hugging Face Qwen3 implementation. The
 local test suite must use a mock provider so it does not need GPU/model
 downloads.

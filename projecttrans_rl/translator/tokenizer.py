@@ -96,6 +96,22 @@ class HFTokenCounter:
     def encode(self, text: str) -> list[int]:
         return list(self._tok(text, add_special_tokens=False)["input_ids"])
 
+    def render_chat(self, messages: list[dict[str, str]], *, enable_thinking: bool) -> str:
+        """The exact prompt text the model sees (chat template applied, with
+        the generation prompt). ``enable_thinking`` is passed to the Qwen3
+        template (``False`` inserts an empty ``<think></think>`` block)."""
+        try:
+            return self._tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
+                                                 enable_thinking=enable_thinking)
+        except ImportError as exc:  # transformers needs jinja2 for chat templates
+            raise TokenizerUnavailableError(
+                f"Chat template rendering failed: {exc}. Install the tokenizer extra: pip install -e \".[tokenizer]\""
+            ) from exc
+
+    def count_chat(self, messages: list[dict[str, str]], *, enable_thinking: bool) -> int:
+        """Exact prompt tokens for ``messages`` under the model's chat template."""
+        return self.count(self.render_chat(messages, enable_thinking=enable_thinking))
+
     def metadata(self) -> dict[str, Any]:
         return {"kind": "huggingface", "exact": True, **self.identity.to_dict()}
 

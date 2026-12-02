@@ -36,7 +36,10 @@ order_exclude_evidence = ["type_checking_only", "lazy"]
 
 [context]
 # Stage 5 context selection for one translation unit.
-max_tokens = 8000
+# Stage 7: 16K is the initial default; 32K is the experimental maximum
+# (enforced; context + generation.max_new_tokens must fit model.context_window).
+max_tokens = 16000
+experimental_max_tokens = 32000
 tokenizer = "approximate"      # "qwen" = exact Qwen3 tokenizer (pip install -e ".[tokenizer]")
 budget_ladder = [8000, 16000, 32000]
 chars_per_token = 3.0          # only for tokenizer = "approximate"; not validated against Qwen3
@@ -52,7 +55,7 @@ conventions = ""
 redaction_patterns = []
 
 [model]
-# Fixed project choice. Not loaded before Stage 6.
+# Fixed project choice. Loaded only by the Stage 7 Qwen provider (Kaggle GPU).
 model_id = "Qwen/Qwen3-8B"
 revision = "b968826d9c46dd6066d109eabc6255188de91218"  # pinned HF commit
 load_in_4bit = true
@@ -60,11 +63,28 @@ bnb_4bit_quant_type = "nf4"
 compute_dtype = "float16"  # T4: no bfloat16
 enable_thinking = false
 trust_remote_code = false
+context_window = 40960        # max_position_embeddings at the pinned revision
+device = 0                    # single-GPU 4-bit inference on GPU 0
+attn_implementation = "sdpa"  # no FlashAttention-2 on T4
 
 [generation]
 do_sample = false
 temperature = 0.0
 top_p = 1.0
-max_new_tokens = 2048
+top_k = 0
+max_new_tokens = 4096
 seed = 0
-prompt_version = "unset"
+prompt_version = "unset"      # "unset" = the version implemented in translator/prompts.py
+
+[translation]
+# Stage 7 baseline translation.
+condition = "project_context" # source_only (A) | manifest (B) | project_context (C)
+max_attempts = 2              # retries only for recoverable output-format errors
+max_file_bytes = 262144
+max_response_chars = 600000
+include_dir = "include"
+source_dir = "src"
+header_extension = ".hpp"
+source_extension = ".cpp"
+translate_empty_modules = false
+save_prompts = true

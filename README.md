@@ -32,7 +32,8 @@ equivalence. Every result must be supported by reproducible tests.
 | 3 — Symbol tables, import/name resolution, dependency graphs (plan Stages 3 + 4) | Implemented |
 | 5 — Project manifest and token-budgeted context builder | Implemented |
 | 6 — Exact Qwen3 token budgeting, budget experiment, partition analysis | Implemented |
-| 7–13 — Translation, evaluator, dataset, rewards, QLoRA, GRPO, report | **Not implemented** |
+| 7 — Baseline translation: provider interface, prompts A/B/C, validated output, workspace | Implemented and tested locally (mock + dry run); **Qwen3-8B Kaggle run pending** |
+| 8–13 — Evaluator, dataset, rewards, QLoRA, GRPO, report | **Not implemented** |
 
 Details and known limitations: [`docs/IMPLEMENTATION_NOTES.md`](docs/IMPLEMENTATION_NOTES.md).
 
@@ -53,7 +54,7 @@ projecttrans resolve path/to/repo                # symbols, imports, module/symb
 projecttrans resolve path/to/repo --format json --section module-graph -o graph.json
 projecttrans manifest path/to/repo -o analysis/    # versioned, sharded project manifest
 projecttrans inspect analysis/ --module pkg/core.py --depth 2
-projecttrans context analysis/ --repo path/to/repo --module pkg/core.py --max-tokens 8000
+projecttrans context analysis/ --repo path/to/repo --module pkg/core.py --max-tokens 16000
 projecttrans show-config --config configs/default.toml
 ```
 
@@ -72,6 +73,22 @@ PROJECTTRANS_RUN_TOKENIZER_TESTS=1 python -m pytest -q   # also run the real-tok
 python scripts/context_budget_experiment.py --config configs/qwen3_context_budget.toml \
     --repo name=path/to/repo --manifests /tmp/manifests --out results/
 ```
+
+### Baseline translation (Stage 7)
+
+Context budget: 16K by default, 32K at most (enforced). A dry run builds the exact Qwen3 chat
+prompts for conditions A/B/C and checks them against the 40960-token window. It needs only the
+tokenizer, no GPU:
+
+``` bash
+projecttrans manifest examples/tiny_geometry -o /tmp/tg_manifest
+projecttrans translate /tmp/tg_manifest --repo examples/tiny_geometry --out /tmp/tg_dry          # dry run
+projecttrans translate /tmp/tg_manifest --repo examples/tiny_geometry --out /tmp/tg_run --provider qwen  # CUDA GPU
+```
+
+Real generation (`--provider qwen`) loads Qwen3-8B in 4-bit on GPU 0. Use
+`notebooks/03_translation_baseline.ipynb` on Kaggle. Outputs are validated before writing, but they
+are **not compiled or tested** until Stage 8.
 
 `projecttrans scan` exit codes: `0` ok, `1` scan truncated by limits,
 `2` invalid root/config.

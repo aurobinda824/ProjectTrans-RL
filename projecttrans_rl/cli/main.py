@@ -13,6 +13,9 @@ Commands:
                          [--tokenizer approximate|qwen] [--format text|json] [--config FILE] [--output FILE]
     projecttrans partition <manifest-dir> --repo <repo> --module M [--max-tokens N]
                          [--tokenizer approximate|qwen] [--format text|json] [--config FILE]   (Stage 6)
+    projecttrans translate <manifest-dir> --repo <repo> --out DIR [--condition C ...]
+                         [--provider dry-run|qwen] [--module M ...] [--max-tokens N]
+                         [--config FILE] [--label TEXT]                       (Stage 7)
     projecttrans show-config [--config FILE]
     projecttrans version
 
@@ -21,7 +24,8 @@ Exit codes: 0 success, 1 completed but truncated (limits hit),
 findings, not CLI failures.
 
 The CLI is a thin layer: it parses arguments, calls package functions and
-formats output. It never loads a model.
+formats output. Only ``translate --provider qwen`` loads a model (CUDA GPU);
+every other command, including the default ``translate`` dry run, does not.
 """
 
 from __future__ import annotations
@@ -140,6 +144,20 @@ def _build_parser() -> argparse.ArgumentParser:
     par.add_argument("--tokenizer", choices=("approximate", "qwen"), default=None, help="Override context.tokenizer.")
     par.add_argument("--format", choices=("text", "json"), default="text", help="Output format (default: text).")
     par.add_argument("--config", type=Path, default=None, help="TOML config file.")
+
+    tr = sub.add_parser("translate", help="Baseline translation of a project for one or more context conditions.")
+    tr.add_argument("manifest", type=Path, help="Manifest directory (from `projecttrans manifest`).")
+    tr.add_argument("--repo", type=Path, required=True, help="Repository root the manifest was built from.")
+    tr.add_argument("--out", type=Path, required=True, help="New/empty output directory (one subdirectory per condition).")
+    tr.add_argument("--condition", action="append", choices=("source_only", "manifest", "project_context", "A", "B", "C"),
+                    default=None, help="Context condition (repeatable; default: all three, A B C).")
+    tr.add_argument("--provider", choices=("dry-run", "qwen"), default="dry-run",
+                    help="dry-run: build and count prompts with the exact Qwen3 chat template (tokenizer only); "
+                         "qwen: generate with Qwen3-8B 4-bit on a CUDA GPU (Kaggle).")
+    tr.add_argument("--module", action="append", default=None, help="Translate only this module (repeatable).")
+    tr.add_argument("--max-tokens", type=int, default=None, help="Override context.max_tokens (<= experimental max).")
+    tr.add_argument("--config", type=Path, default=None, help="TOML config file.")
+    tr.add_argument("--label", default="", help="Free-text run label stored in metadata.")
 
     show = sub.add_parser("show-config", help="Print the effective configuration as JSON.")
     show.add_argument("--config", type=Path, default=None, help="TOML config file.")
@@ -321,6 +339,55 @@ def _context_cfg(cfg: ProjectConfig, args: argparse.Namespace):
     if getattr(args, "tokenizer", None) is not None:
         ccfg = dataclasses.replace(ccfg, tokenizer=args.tokenizer)
     return ccfg
+
+
+_CONDITION_ALIASES = {"A": "source_only", "B": "manifest", "C": "project_context"}
+
+
+def _translate(cfg: ProjectConfig, args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
+    from ..analyzer.manifest import ManifestError
+    from ..analyzer.store import AnalysisStore
+    from ..context import ContextError
+    from ..environment.workspace import LayoutError, WorkspaceError
+    from ..experiments.translation_baseline import DEFAULT_CONDITIONS, run_baseline_comparison
+    from ..translator.provider import PromptCountingProvider, ProviderError
+    from ..translator.tokenizer import TokenizerUnavailableError, load_hf_token_counter
+
+    try:
+        if args.max_tokens is not None:
+            cfg = dataclasses.replace(cfg, context=dataclasses.replace(cfg.context, max_tokens=args.max_tokens))
+    except ConfigError as exc:
+        err.write(f"projecttrans: config error: {exc}\n")
+        return EXIT_USAGE
+    conditions = [_CONDITION_ALIASES.get(c, c) for c in args.condition] if args.condition else list(DEFAULT_CONDITIONS)
+    conditions = list(dict.fromkeys(conditions))
+    if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
+        err.write(f"projecttrans: output directory {args.out} is not empty\n")
+        return EXIT_USAGE
+    try:
+        store = AnalysisStore.open(args.manifest)
+        if args.provider == "qwen":
+            from ..translator.hf_qwen import QwenHFProvider
+
+            provider = QwenHFProvider.from_config(cfg.model)
+            counter = provider.counter
+        else:
+            counter = load_hf_token_counter(cfg.model.model_id, cfg.model.tokenizer_revision or cfg.model.revision)
+            provider = PromptCountingProvider(counter)
+        comparison = run_baseline_comparison(
+            store, args.repo, args.out, provider, cfg, conditions=conditions, counter=counter,
+            modules=args.module, dry_run=args.provider == "dry-run", run_label=args.label,
+            progress=lambda msg: err.write(msg + "\n"))
+    except (ManifestError, ContextError, TokenizerUnavailableError, ProviderError, WorkspaceError, LayoutError,
+            KeyError, ValueError) as exc:
+        err.write(f"projecttrans: {exc}\n")
+        return EXIT_USAGE
+    for cond, data in comparison["conditions"].items():
+        s = data["summary"]
+        out.write(f"{data['label']} {cond}: {s['status_counts']} valid_output_rate={s['valid_output_rate']} "
+                  f"mean_prompt_tokens={s['mean_prompt_tokens']} max_prompt_tokens={s['max_prompt_tokens']}\n")
+    out.write(f"Wrote {args.out / 'report.md'} and {args.out / 'comparison.json'}\n")
+    return EXIT_OK
 
 
 def _partition_text(plan) -> str:
@@ -528,6 +595,9 @@ def main(argv: Sequence[str] | None = None, stdout: TextIO | None = None, stderr
         else:
             out.write(_partition_text(plan))
         return EXIT_OK
+
+    if args.command == "translate":
+        return _translate(cfg, args, out, err)
 
     parser.error(f"unknown command {args.command!r}")
     return EXIT_USAGE  # pragma: no cover

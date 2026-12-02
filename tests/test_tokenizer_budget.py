@@ -128,7 +128,7 @@ def test_token_breakdown_and_metadata(env):
     approx = full(env, counter=ApproxTokenCounter(3.0))
     assert approx.token_counts_exact is False and approx.tokenizer["kind"] == "approximate"
     data = json.loads(b.to_json())
-    assert data["schema_revision"] == 2 and data["assembled_tokens"] == b.assembled_tokens
+    assert data["schema_revision"] == 3 and data["assembled_tokens"] == b.assembled_tokens
 
 
 # --------------------------------------------------------------------------

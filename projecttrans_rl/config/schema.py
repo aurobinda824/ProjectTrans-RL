@@ -188,7 +188,14 @@ class ContextConfig:
     the real Qwen tokenizer and record which counter was used.
     """
 
-    max_tokens: int = 8000
+    max_tokens: int = 16000
+    """Initial default budget for translation prompts (Stage 7). Loaded
+    project configurations may not exceed ``experimental_max_tokens``."""
+    experimental_max_tokens: int = 32000
+    """Experimental ceiling for ``max_tokens`` and every ``budget_ladder``
+    entry, enforced by :class:`ProjectConfig` (standalone ``ContextConfig``
+    objects used for analysis are not capped). 32K + generation must still
+    fit ``model.context_window``."""
     tokenizer: str = "approximate"
     """``approximate`` (dependency-free character estimate, labelled inexact)
     or ``qwen`` (exact tokenizer of ``model.model_id`` at the pinned
@@ -216,6 +223,8 @@ class ContextConfig:
 
         if self.max_tokens <= 0:
             raise ConfigError("context.max_tokens must be > 0")
+        if self.experimental_max_tokens <= 0:
+            raise ConfigError("context.experimental_max_tokens must be > 0")
         if self.tokenizer not in ("approximate", "qwen"):
             raise ConfigError("context.tokenizer must be 'approximate' or 'qwen'")
         if not self.budget_ladder or any(b <= 0 for b in self.budget_ladder) or list(self.budget_ladder) != sorted(set(self.budget_ladder)):
@@ -238,12 +247,21 @@ _ALLOWED_COMPUTE_DTYPES = ("float16", "float32")
 
 @dataclass(frozen=True)
 class ModelConfig:
-    """Fixed model choice (not used before Stage 6)."""
+    """Fixed model choice (loaded by the Stage 7 Qwen provider on Kaggle)."""
 
     model_id: str = "Qwen/Qwen3-8B"
     revision: str | None = "b968826d9c46dd6066d109eabc6255188de91218"
     """Pinned Hugging Face commit (verified 2026-12-01: Apache-2.0, not gated)."""
     tokenizer_revision: str | None = None
+    context_window: int = 40960
+    """Maximum prompt + generated tokens per sequence. ``max_position_embeddings``
+    in ``config.json`` at the pinned revision is 40960 (verified 2026-12-02;
+    no ``rope_scaling``/YaRN configured)."""
+    device: int = 0
+    """CUDA device index for single-GPU 4-bit inference (CLAUDE.md §7: start on
+    GPU 0; no device_map="auto", no sharding)."""
+    attn_implementation: str = "sdpa"
+    """``sdpa`` or ``eager``. FlashAttention-2 does not support the T4 (sm_75)."""
     load_in_4bit: bool = True
     bnb_4bit_quant_type: str = "nf4"
     # T4 has no BF16 support; FP16 compute is the project default.
@@ -261,18 +279,33 @@ class ModelConfig:
             )
         if self.bnb_4bit_quant_type not in ("nf4", "fp4"):
             raise ConfigError("model.bnb_4bit_quant_type must be 'nf4' or 'fp4'")
+        if self.context_window <= 0:
+            raise ConfigError("model.context_window must be > 0")
+        if self.device < 0:
+            raise ConfigError("model.device must be >= 0")
+        if self.attn_implementation not in ("sdpa", "eager"):
+            raise ConfigError("model.attn_implementation must be 'sdpa' or 'eager' (no FlashAttention-2 on T4)")
 
 
 @dataclass(frozen=True)
 class GenerationConfig:
-    """Decoding settings (not used before Stage 6). Deterministic by default."""
+    """Decoding settings (Stage 7). Deterministic greedy decoding by default.
+
+    The model's own ``generation_config.json`` (sampling, T=0.6, top_k=20) is
+    deliberately *not* inherited; the provider builds generation settings from
+    this section only and records them."""
 
     do_sample: bool = False
     temperature: float = 0.0
     top_p: float = 1.0
-    max_new_tokens: int = 2048
+    top_k: int = 0
+    """0 disables top-k (only used when ``do_sample``)."""
+    max_new_tokens: int = 4096
     seed: int = 0
     prompt_version: str = "unset"
+    """``unset`` = use the prompt version implemented in
+    :mod:`projecttrans_rl.translator.prompts`; any other value must equal it
+    (guards against silently running a different prompt than configured)."""
 
     def __post_init__(self) -> None:
         if self.temperature < 0:
@@ -281,6 +314,55 @@ class GenerationConfig:
             raise ConfigError("generation.top_p must be in (0, 1]")
         if self.max_new_tokens <= 0:
             raise ConfigError("generation.max_new_tokens must be > 0")
+        if self.top_k < 0:
+            raise ConfigError("generation.top_k must be >= 0")
+        if self.do_sample and self.temperature <= 0:
+            raise ConfigError("generation.temperature must be > 0 when do_sample is true")
+
+
+_CONDITIONS = ("source_only", "manifest", "project_context")
+
+
+@dataclass(frozen=True)
+class TranslationConfig:
+    """Baseline translation settings (Stage 7)."""
+
+    condition: str = "project_context"
+    """Context condition: ``source_only`` (A), ``manifest`` (B) or
+    ``project_context`` (C). See :mod:`projecttrans_rl.translator.prompts`."""
+    max_attempts: int = 2
+    """Total attempts per module. Retries happen only for recoverable output
+    format errors, never for truncation, budget or provider errors."""
+    max_file_bytes: int = 262_144
+    """Upper bound per generated file (UTF-8 bytes); larger output is rejected."""
+    max_response_chars: int = 600_000
+    include_dir: str = "include"
+    source_dir: str = "src"
+    header_extension: str = ".hpp"
+    source_extension: str = ".cpp"
+    translate_empty_modules: bool = False
+    """Whitespace/comment-only modules are skipped (recorded) by default."""
+    save_prompts: bool = True
+    """Store the exact messages sent to the provider next to the results."""
+
+    def __post_init__(self) -> None:
+        import re
+
+        if self.condition not in _CONDITIONS:
+            raise ConfigError(f"translation.condition must be one of {_CONDITIONS}")
+        if not 1 <= self.max_attempts <= 5:
+            raise ConfigError("translation.max_attempts must be in [1, 5]")
+        if self.max_file_bytes <= 0 or self.max_response_chars <= 0:
+            raise ConfigError("translation size limits must be > 0")
+        for name in ("include_dir", "source_dir"):
+            v = getattr(self, name)
+            if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", v) or v in (".", ".."):
+                raise ConfigError(f"translation.{name} must be a single safe directory name")
+        if self.include_dir == self.source_dir:
+            raise ConfigError("translation.include_dir and translation.source_dir must differ")
+        for name in ("header_extension", "source_extension"):
+            if not re.fullmatch(r"\.[A-Za-z0-9]+", getattr(self, name)):
+                raise ConfigError(f"translation.{name} must look like '.hpp' / '.cpp'")
 
 
 @dataclass(frozen=True)
@@ -294,12 +376,28 @@ class ProjectConfig:
     context: ContextConfig = field(default_factory=ContextConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
     generation: GenerationConfig = field(default_factory=GenerationConfig)
+    translation: TranslationConfig = field(default_factory=TranslationConfig)
 
     def __post_init__(self) -> None:
         if self.schema_version != CONFIG_SCHEMA_VERSION:
             raise ConfigError(
                 f"Unsupported config schema_version {self.schema_version!r}; "
                 f"expected {CONFIG_SCHEMA_VERSION!r}"
+            )
+        ctx = self.context
+        if ctx.max_tokens > ctx.experimental_max_tokens:
+            raise ConfigError(
+                f"context.max_tokens={ctx.max_tokens} exceeds context.experimental_max_tokens="
+                f"{ctx.experimental_max_tokens} (16K is the default; 32K is the experimental maximum)"
+            )
+        if max(ctx.budget_ladder) > ctx.experimental_max_tokens:
+            raise ConfigError("every context.budget_ladder entry must be <= context.experimental_max_tokens")
+        need = ctx.max_tokens + self.generation.max_new_tokens
+        if need > self.model.context_window:
+            raise ConfigError(
+                f"context.max_tokens ({ctx.max_tokens}) + generation.max_new_tokens "
+                f"({self.generation.max_new_tokens}) = {need} exceeds model.context_window "
+                f"({self.model.context_window}); instructions need room too"
             )
 
     def to_dict(self) -> dict[str, Any]:

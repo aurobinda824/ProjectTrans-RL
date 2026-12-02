@@ -17,3 +17,7 @@
 # Stage 6 exact token counting uses the preinstalled `transformers` (no extra
 # install needed on Kaggle); the tokenizer revision is pinned in
 # configs/default.toml (model.revision).
+#
+# Stage 7 translation uses the preinstalled torch/transformers/accelerate/
+# bitsandbytes (QwenHFProvider imports them lazily) plus jinja2 for the chat
+# template (normally preinstalled; the notebook installs it only if missing).

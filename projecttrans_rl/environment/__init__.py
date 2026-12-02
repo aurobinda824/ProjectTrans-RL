@@ -1,5 +1,6 @@
-"""Project state, action validation and orchestration (Stage 6+).
+"""Project state, action validation and orchestration (Stage 7+).
 
-Not implemented yet. This package is a placeholder created in Stage 0 so the
-architecture boundaries in CLAUDE.md exist from the start.
+* :mod:`.workspace` - deterministic target layout and the controlled
+  translation workspace (model output never chooses paths).
+* :mod:`.runner` - dependency-ordered baseline translation of a project.
 """
