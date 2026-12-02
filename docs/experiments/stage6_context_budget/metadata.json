@@ -1,0 +1,254 @@
+{
+  "analyzer_version": "0.1.0.dev0",
+  "budgets": [
+    8000,
+    16000,
+    32000
+  ],
+  "context_config": {
+    "budget_ladder": [
+      8000,
+      16000,
+      32000
+    ],
+    "chars_per_token": 3.0,
+    "conventions": "",
+    "dependency_depth": 2,
+    "include_dependants": true,
+    "include_docstrings": true,
+    "include_private_symbols": false,
+    "include_project_overview": true,
+    "include_test_modules": false,
+    "max_dependants": 20,
+    "redaction_patterns": [],
+    "target_language": "C++17",
+    "tokenizer": "qwen"
+  },
+  "kind": "projecttrans_rl.context_budget_experiment",
+  "note": "Context construction only; no model inference or translation was performed.",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.44",
+  "python": "3.12.16",
+  "schema_version": "1",
+  "selections": [
+    {
+      "manifest_sha256": "2d00b9574476953eb2b4f0436df6afb8f489322361af5798ea96a7b6f94fc479",
+      "profiled_modules": 683,
+      "repo": "cpython_stdlib",
+      "selected": [
+        {
+          "categories": [
+            "required"
+          ],
+          "classes_with_bases": 2,
+          "conditional_or_dynamic_imports": 13,
+          "direct_dependencies": 15,
+          "in_import_cycle": true,
+          "node_id": "file:asyncio/tasks.py",
+          "path": "asyncio/tasks.py",
+          "repo": "cpython_stdlib",
+          "source_tokens": 8105
+        },
+        {
+          "categories": [
+            "many_dependencies"
+          ],
+          "classes_with_bases": 0,
+          "conditional_or_dynamic_imports": 26,
+          "direct_dependencies": 48,
+          "in_import_cycle": false,
+          "node_id": "file:idlelib/editor.py",
+          "path": "idlelib/editor.py",
+          "repo": "cpython_stdlib",
+          "source_tokens": 15282
+        },
+        {
+          "categories": [
+            "medium"
+          ],
+          "classes_with_bases": 1,
+          "conditional_or_dynamic_imports": 0,
+          "direct_dependencies": 3,
+          "in_import_cycle": false,
+          "node_id": "file:lzma.py",
+          "path": "lzma.py",
+          "repo": "cpython_stdlib",
+          "source_tokens": 3002
+        },
+        {
+          "categories": [
+            "conditional_dynamic_imports"
+          ],
+          "classes_with_bases": 15,
+          "conditional_or_dynamic_imports": 27,
+          "direct_dependencies": 17,
+          "in_import_cycle": true,
+          "node_id": "file:multiprocessing/context.py",
+          "path": "multiprocessing/context.py",
+          "repo": "cpython_stdlib",
+          "source_tokens": 2454
+        },
+        {
+          "categories": [
+            "circular_dependencies"
+          ],
+          "classes_with_bases": 5,
+          "conditional_or_dynamic_imports": 7,
+          "direct_dependencies": 21,
+          "in_import_cycle": true,
+          "node_id": "file:pdb.py",
+          "path": "pdb.py",
+          "repo": "cpython_stdlib",
+          "source_tokens": 15446
+        },
+        {
+          "categories": [
+            "large"
+          ],
+          "classes_with_bases": 0,
+          "conditional_or_dynamic_imports": 0,
+          "direct_dependencies": 0,
+          "in_import_cycle": false,
+          "node_id": "file:pydoc_data/topics.py",
+          "path": "pydoc_data/topics.py",
+          "repo": "cpython_stdlib",
+          "source_tokens": 116308
+        },
+        {
+          "categories": [
+            "small"
+          ],
+          "classes_with_bases": 0,
+          "conditional_or_dynamic_imports": 0,
+          "direct_dependencies": 1,
+          "in_import_cycle": false,
+          "node_id": "file:tkinter/commondialog.py",
+          "path": "tkinter/commondialog.py",
+          "repo": "cpython_stdlib",
+          "source_tokens": 298
+        },
+        {
+          "categories": [
+            "class_hierarchy"
+          ],
+          "classes_with_bases": 66,
+          "conditional_or_dynamic_imports": 0,
+          "direct_dependencies": 3,
+          "in_import_cycle": false,
+          "node_id": "file:tkinter/tix.py",
+          "path": "tkinter/tix.py",
+          "repo": "cpython_stdlib",
+          "source_tokens": 19113
+        },
+        {
+          "categories": [
+            "required"
+          ],
+          "classes_with_bases": 35,
+          "conditional_or_dynamic_imports": 2,
+          "direct_dependencies": 11,
+          "in_import_cycle": false,
+          "node_id": "file:typing.py",
+          "path": "typing.py",
+          "repo": "cpython_stdlib",
+          "source_tokens": 27549
+        }
+      ]
+    },
+    {
+      "manifest_sha256": "17da6179c0a1d3f1cc03cda02a867d39f9cc20342d97d38469de790137ce3a64",
+      "profiled_modules": 40,
+      "repo": "projecttrans",
+      "selected": [
+        {
+          "categories": [
+            "class_hierarchy"
+          ],
+          "classes_with_bases": 11,
+          "conditional_or_dynamic_imports": 0,
+          "direct_dependencies": 2,
+          "in_import_cycle": false,
+          "node_id": "file:projecttrans_rl/analyzer/ast_models.py",
+          "path": "projecttrans_rl/analyzer/ast_models.py",
+          "repo": "projecttrans",
+          "source_tokens": 3514
+        },
+        {
+          "categories": [
+            "large",
+            "many_dependencies"
+          ],
+          "classes_with_bases": 0,
+          "conditional_or_dynamic_imports": 1,
+          "direct_dependencies": 10,
+          "in_import_cycle": false,
+          "node_id": "file:projecttrans_rl/analyzer/resolver.py",
+          "path": "projecttrans_rl/analyzer/resolver.py",
+          "repo": "projecttrans",
+          "source_tokens": 12128
+        },
+        {
+          "categories": [
+            "conditional_dynamic_imports"
+          ],
+          "classes_with_bases": 0,
+          "conditional_or_dynamic_imports": 18,
+          "direct_dependencies": 10,
+          "in_import_cycle": false,
+          "node_id": "file:projecttrans_rl/cli/main.py",
+          "path": "projecttrans_rl/cli/main.py",
+          "repo": "projecttrans",
+          "source_tokens": 6128
+        },
+        {
+          "categories": [
+            "small"
+          ],
+          "classes_with_bases": 0,
+          "conditional_or_dynamic_imports": 0,
+          "direct_dependencies": 4,
+          "in_import_cycle": false,
+          "node_id": "file:projecttrans_rl/context/__init__.py",
+          "path": "projecttrans_rl/context/__init__.py",
+          "repo": "projecttrans",
+          "source_tokens": 269
+        },
+        {
+          "categories": [
+            "medium"
+          ],
+          "classes_with_bases": 0,
+          "conditional_or_dynamic_imports": 7,
+          "direct_dependencies": 9,
+          "in_import_cycle": false,
+          "node_id": "file:projecttrans_rl/experiments/context_budget.py",
+          "path": "projecttrans_rl/experiments/context_budget.py",
+          "repo": "projecttrans",
+          "source_tokens": 2953
+        }
+      ]
+    }
+  ],
+  "tokenizer": {
+    "add_special_tokens": false,
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "exact": true,
+    "files_sha256": "d14310b218cbe1eab6b878c9f56721e1f237731098e2376b2710a3afb3fc52a1",
+    "kind": "huggingface",
+    "model_id": "Qwen/Qwen3-8B",
+    "model_max_length": 131072,
+    "name": "hf:Qwen/Qwen3-8B@b968826d9c46",
+    "pinned": true,
+    "requested_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "resolved_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "special_tokens": {
+      "bos_token": null,
+      "eos_token": "<|im_end|>",
+      "pad_token": "<|endoftext|>",
+      "unk_token": null
+    },
+    "tokenizer_class": "Qwen2Tokenizer",
+    "transformers_version": "5.24.1",
+    "vocab_size": 151669
+  },
+  "total_seconds": 35.54
+}

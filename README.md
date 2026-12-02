@@ -31,7 +31,8 @@ equivalence. Every result must be supported by reproducible tests.
 | 2 — Static AST extraction | Implemented |
 | 3 — Symbol tables, import/name resolution, dependency graphs (plan Stages 3 + 4) | Implemented |
 | 5 — Project manifest and token-budgeted context builder | Implemented |
-| 6–12 — Translation, evaluator, dataset, rewards, QLoRA, GRPO, report | **Not implemented** |
+| 6 — Exact Qwen3 token budgeting, budget experiment, partition analysis | Implemented |
+| 7–13 — Translation, evaluator, dataset, rewards, QLoRA, GRPO, report | **Not implemented** |
 
 Details and known limitations: [`docs/IMPLEMENTATION_NOTES.md`](docs/IMPLEMENTATION_NOTES.md).
 
@@ -54,6 +55,22 @@ projecttrans manifest path/to/repo -o analysis/    # versioned, sharded project 
 projecttrans inspect analysis/ --module pkg/core.py --depth 2
 projecttrans context analysis/ --repo path/to/repo --module pkg/core.py --max-tokens 8000
 projecttrans show-config --config configs/default.toml
+```
+
+### Exact Qwen3 token counting (optional)
+
+The analyzer, manifest and default context commands need no ML packages.
+For exact budgets with the `Qwen/Qwen3-8B` tokenizer (pinned revision in
+`configs/default.toml`; only tokenizer files are downloaded, never weights;
+PyTorch is not required):
+
+``` bash
+pip install -e ".[tokenizer]"
+projecttrans context analysis/ --repo path/to/repo --module pkg/core.py --tokenizer qwen --max-tokens 16000
+projecttrans partition analysis/ --repo path/to/repo --module pkg/big.py --tokenizer qwen --max-tokens 16000
+PROJECTTRANS_RUN_TOKENIZER_TESTS=1 python -m pytest -q   # also run the real-tokenizer tests
+python scripts/context_budget_experiment.py --config configs/qwen3_context_budget.toml \
+    --repo name=path/to/repo --manifests /tmp/manifests --out results/
 ```
 
 `projecttrans scan` exit codes: `0` ok, `1` scan truncated by limits,

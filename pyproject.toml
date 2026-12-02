@@ -14,6 +14,8 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# Exact token counting with the Qwen3 tokenizer (Stage 6). PyTorch is NOT required.
+tokenizer = ["transformers>=4.51", "huggingface_hub>=0.23"]
 # Model/training dependencies are NOT listed here on purpose: Kaggle provides a
 # preinstalled PyTorch/CUDA stack that must not be reinstalled blindly.
 # See requirements-kaggle.txt.
@@ -27,3 +29,6 @@ include = ["projecttrans_rl*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = [
+    "qwen_tokenizer: needs the real Qwen3 tokenizer (transformers + cached or downloadable tokenizer files); skipped unless PROJECTTRANS_RUN_TOKENIZER_TESTS=1",
+]

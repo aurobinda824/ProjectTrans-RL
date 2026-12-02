@@ -41,7 +41,11 @@ def _build_section(cls: type[T], section: str, raw: Any) -> T:
     for key, value in raw.items():
         default = getattr(cls(), key)  # type: ignore[call-arg]
         if isinstance(default, tuple):
-            if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+            item_type = type(default[0]) if default else str
+            if item_type is int:
+                if not isinstance(value, list) or not all(isinstance(v, int) and not isinstance(v, bool) for v in value):
+                    raise ConfigError(f"[{section}].{key} must be a list of integers")
+            elif not isinstance(value, list) or not all(isinstance(v, str) for v in value):
                 raise ConfigError(f"[{section}].{key} must be a list of strings")
             value = tuple(value)
         elif isinstance(default, bool):

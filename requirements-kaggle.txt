@@ -13,3 +13,7 @@
 # (transformers, accelerate, bitsandbytes, peft, trl, datasets) are expected to
 # be preinstalled on Kaggle; pin them here only after a deliberate, documented
 # decision in a later stage.
+#
+# Stage 6 exact token counting uses the preinstalled `transformers` (no extra
+# install needed on Kaggle); the tokenizer revision is pinned in
+# configs/default.toml (model.revision).

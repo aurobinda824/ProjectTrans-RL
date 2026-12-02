@@ -189,6 +189,13 @@ class ContextConfig:
     """
 
     max_tokens: int = 8000
+    tokenizer: str = "approximate"
+    """``approximate`` (dependency-free character estimate, labelled inexact)
+    or ``qwen`` (exact tokenizer of ``model.model_id`` at the pinned
+    revision; needs ``pip install -e .[tokenizer]``; never falls back)."""
+    budget_ladder: tuple[int, ...] = (8000, 16000, 32000)
+    """Candidate budgets used for ``context_budget_exceeded`` suggestions and
+    the Stage 6 budget experiment."""
     chars_per_token: float = 3.0
     dependency_depth: int = 2
     include_dependants: bool = True
@@ -209,6 +216,10 @@ class ContextConfig:
 
         if self.max_tokens <= 0:
             raise ConfigError("context.max_tokens must be > 0")
+        if self.tokenizer not in ("approximate", "qwen"):
+            raise ConfigError("context.tokenizer must be 'approximate' or 'qwen'")
+        if not self.budget_ladder or any(b <= 0 for b in self.budget_ladder) or list(self.budget_ladder) != sorted(set(self.budget_ladder)):
+            raise ConfigError("context.budget_ladder must be strictly increasing positive integers")
         if self.chars_per_token <= 0:
             raise ConfigError("context.chars_per_token must be > 0")
         if self.dependency_depth < 1:
@@ -230,7 +241,8 @@ class ModelConfig:
     """Fixed model choice (not used before Stage 6)."""
 
     model_id: str = "Qwen/Qwen3-8B"
-    revision: str | None = None
+    revision: str | None = "b968826d9c46dd6066d109eabc6255188de91218"
+    """Pinned Hugging Face commit (verified 2026-12-01: Apache-2.0, not gated)."""
     tokenizer_revision: str | None = None
     load_in_4bit: bool = True
     bnb_4bit_quant_type: str = "nf4"

@@ -20,6 +20,7 @@ __all__ = [
     "CONTEXT_SCHEMA_REVISION",
     "CONTEXT_SCHEMA_VERSION",
     "ContextBudgetError",
+    "ContextBudgetExceeded",
     "ContextBundle",
     "ContextError",
     "ContextItem",
@@ -27,10 +28,14 @@ __all__ = [
     "OmittedItem",
     "Provenance",
     "SECTION_ORDER",
+    "render_block",
 ]
 
 CONTEXT_SCHEMA_VERSION = "1"
-CONTEXT_SCHEMA_REVISION = 1
+CONTEXT_SCHEMA_REVISION = 2
+"""Revision 2 (Stage 6): tokenizer metadata, assembled/remaining tokens,
+token breakdown, exclusion counts, ``OmittedItem.detail``, structured
+``context_budget_exceeded`` results. Additive only."""
 
 SECTION_ORDER = (
     "target_source",
@@ -51,7 +56,18 @@ class ContextError(Exception):
 
 
 class ContextBudgetError(ContextError):
-    """Required items alone exceed the token budget."""
+    """Required items alone exceed the token budget. ``result`` holds the
+    structured :class:`ContextBudgetExceeded` record."""
+
+    def __init__(self, message: str, result: "ContextBudgetExceeded | None" = None) -> None:
+        super().__init__(message)
+        self.result = result
+
+
+def render_block(title: str, text: str) -> str:
+    """The exact text of one item in :meth:`ContextBundle.render` (blocks are
+    joined with a single newline). Token counts are taken on this text."""
+    return f"### {title}\n{text.rstrip()}\n"
 
 
 class FactKind(str, Enum):
@@ -98,6 +114,40 @@ class OmittedItem:
     priority: int
     tokens: int | None
     reason: str
+    """``budget_exceeded``, ``lower_priority_removed_to_fit``,
+    ``duplicate_information``, ``unavailable_source``,
+    ``unresolved_dependency``, ``ambiguous_dependency``,
+    ``test_module_excluded`` or ``max_dependants``."""
+    detail: str = ""
+
+
+@dataclass(frozen=True)
+class ContextBudgetExceeded:
+    """Structured result when the target source alone does not fit. No
+    partial context is produced."""
+
+    target_node_id: str
+    target_path: str
+    required_tokens: int
+    """Tokens of the target-source block alone."""
+    available_budget: int
+    token_counter: str
+    tokenizer: dict[str, Any]
+    suggested_next_action: str
+    smallest_sufficient_budget: int | None
+    """Smallest budget in ``context.budget_ladder`` that fits the source
+    block (other items may still be omitted); ``None`` if none does."""
+    status: str = "context_budget_exceeded"
+    schema_version: str = CONTEXT_SCHEMA_VERSION
+    schema_revision: int = CONTEXT_SCHEMA_REVISION
+
+    def to_dict(self) -> dict[str, Any]:
+        d = {k: to_jsonable(getattr(self, k)) for k in self.__dataclass_fields__}
+        d["kind"] = "projecttrans_rl.context_budget_exceeded"
+        return d
+
+    def to_json(self, indent: int | None = 2) -> str:
+        return json.dumps(self.to_dict(), indent=indent, sort_keys=True, ensure_ascii=False) + "\n"
 
 
 @dataclass(frozen=True)
@@ -118,13 +168,24 @@ class ContextBundle:
     config_fingerprint: str
     schema_version: str = CONTEXT_SCHEMA_VERSION
     schema_revision: int = CONTEXT_SCHEMA_REVISION
+    assembled_tokens: int = 0
+    """Token count of :meth:`render` as a whole (always <= ``max_tokens``)."""
+    remaining_tokens: int = 0
+    tokenizer: dict[str, Any] | None = None
+    token_counts_exact: bool = False
+    token_breakdown: dict[str, int] | None = None
+    """Per-section block tokens, ``annotations`` (the ``# path:lines``
+    provenance comments inside interface text) and ``separators``
+    (``assembled_tokens`` minus the sum of block tokens)."""
+    included_count: int = 0
+    excluded_count: int = 0
+    exclusion_reasons: dict[str, int] | None = None
+
+    status: str = "ok"
 
     def render(self) -> str:
-        """Deterministic plain-text rendering (prompt construction is Stage 6)."""
-        parts = []
-        for item in self.items:
-            parts.append(f"### {item.title}\n{item.text.rstrip()}\n")
-        return "\n".join(parts)
+        """Deterministic plain-text rendering (prompt templates are Stage 7)."""
+        return "\n".join(render_block(i.title, i.text) for i in self.items)
 
     def to_dict(self) -> dict[str, Any]:
         d = {k: to_jsonable(getattr(self, k)) for k in self.__dataclass_fields__}

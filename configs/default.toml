@@ -37,7 +37,9 @@ order_exclude_evidence = ["type_checking_only", "lazy"]
 [context]
 # Stage 5 context selection for one translation unit.
 max_tokens = 8000
-chars_per_token = 3.0          # approximate counter; conservative for code
+tokenizer = "approximate"      # "qwen" = exact Qwen3 tokenizer (pip install -e ".[tokenizer]")
+budget_ladder = [8000, 16000, 32000]
+chars_per_token = 3.0          # only for tokenizer = "approximate"; not validated against Qwen3
 dependency_depth = 2
 include_dependants = true
 max_dependants = 20
@@ -52,6 +54,7 @@ redaction_patterns = []
 [model]
 # Fixed project choice. Not loaded before Stage 6.
 model_id = "Qwen/Qwen3-8B"
+revision = "b968826d9c46dd6066d109eabc6255188de91218"  # pinned HF commit
 load_in_4bit = true
 bnb_4bit_quant_type = "nf4"
 compute_dtype = "float16"  # T4: no bfloat16

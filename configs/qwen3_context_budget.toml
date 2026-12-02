@@ -1,0 +1,13 @@
+# Stage 6 experiments: exact Qwen3-8B token counting.
+# Requires: pip install -e ".[tokenizer]"  (transformers; no PyTorch needed).
+# Only tokenizer files are downloaded, at the pinned revision below.
+schema_version = "1"
+
+[context]
+tokenizer = "qwen"
+max_tokens = 16000
+budget_ladder = [8000, 16000, 32000]
+
+[model]
+model_id = "Qwen/Qwen3-8B"
+revision = "b968826d9c46dd6066d109eabc6255188de91218"

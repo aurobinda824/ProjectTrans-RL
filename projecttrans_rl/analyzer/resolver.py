@@ -459,7 +459,7 @@ class _Resolver:
         w = self.from_wildcards(path, ctx.ast.scope_id, name)
         if w is not None:
             return w, ctx.ast.scope_id
-        return _unresolved(f"name {name!r} is not bound in any enclosing scope"), None
+        return _unresolved(f"name {name!r} is not bound in any enclosing scope", "unbound_name"), None
 
     # ------------------------------------------------------------------
     # Classes and attribute chains

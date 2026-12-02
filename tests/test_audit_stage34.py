@@ -90,7 +90,8 @@ def test_reader_ignores_unknown_keys_and_rejects_other_majors():
 def test_resolution_artifact_declares_revision(make_repo):
     r = analyze(make_repo, {"a.py": "x = 1\n"})
     data = json.loads(r.to_json())
-    assert (data["schema_version"], data["schema_revision"]) == ("1", 2)
+    # Revision 2: audit; revision 3: Stage 6 `unbound_name` evidence tag.
+    assert (data["schema_version"], data["schema_revision"]) == ("1", 3)
     assert data["module_graph"]["order_kind"] == "translation_dependency_order"
 
 

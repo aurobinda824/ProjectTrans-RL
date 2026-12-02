@@ -2,3 +2,5 @@
 # The package itself has no third-party runtime dependencies at Stage 0/1.
 # Install with:  pip install -e ".[dev]"   (or: pip install -r requirements-local.txt)
 -e .[dev]
+# Optional (Stage 6): exact Qwen3 token counting; downloads tokenizer files only, no PyTorch.
+#   pip install -e ".[tokenizer]"

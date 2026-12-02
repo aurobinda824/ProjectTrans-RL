@@ -540,7 +540,210 @@ budget; `typing.py` exceeds even 32k.
   uses may be missed).
 - Prompt construction, chat templates and generation are Stage 6.
 
+## Stage 6 — Tokenizer-aware budgeting and oversized modules (implemented)
+
+(Inserted after the Stage 5 review; the former Stages 6–12 are now 7–13 in
+`IMPLEMENTATION_PLAN.md`.) No translation, training, RL or rewards.
+
+### Tokenizer layer (`translator/tokenizer.py`, optional)
+
+- `load_hf_token_counter(model_id, revision)` imports `transformers` /
+  `huggingface_hub` lazily, downloads **only tokenizer files**
+  (`snapshot_download` allow-list; never weights), reuses a cached snapshot
+  without network access when present, loads with `trust_remote_code=False`.
+- `TokenizerIdentity` records model ID, requested and resolved revision
+  (commit), `pinned`, tokenizer class, vocab size, `model_max_length`,
+  SHA-256 over the tokenizer files, `transformers` version,
+  `add_special_tokens=False`, special tokens and chat-template hash.
+- Failures (missing dependency, network, unknown revision, bad files) raise
+  `TokenizerUnavailableError`; there is **no** silent approximate fallback.
+- Pinned: `Qwen/Qwen3-8B` @ `b968826d9c46dd6066d109eabc6255188de91218`
+  (Apache-2.0, not gated; verified 2026-12-01). Observed: `Qwen2Tokenizer`,
+  vocab 151,669, `model_max_length` 131,072, no special tokens added to
+  plain text, exact decode round-trip.
+- Install: `pip install -e ".[tokenizer]"` (`transformers>=4.51`,
+  `huggingface_hub`); PyTorch is not needed. Kaggle already provides
+  `transformers`.
+
+### Budgeting changes (`context/`)
+
+- `context.tokenizer = "approximate" | "qwen"` (default stays
+  `approximate` so the dependency-free CLI and `configs/default.toml` keep
+  working; approximate bundles are labelled `token_counts_exact: false` and
+  the CLI prints `APPROXIMATE`). Experiments use
+  `configs/qwen3_context_budget.toml` (`tokenizer = "qwen"`).
+- `context.budget_ladder` (default `[8000, 16000, 32000]`), configurable.
+- Token counts are taken on the exact rendered block of each item; after
+  greedy packing the **assembled** render is re-counted (BPE counts are not
+  additive) and lowest-priority items are removed until
+  `assembled_tokens <= max_tokens` (`lower_priority_removed_to_fit`).
+- Bundle (context schema revision 2, additive): `assembled_tokens`,
+  `remaining_tokens`, `tokenizer` metadata, `token_counts_exact`,
+  `token_breakdown` (per section, `annotations` = the `# path:lines`
+  provenance comments, `separators`), `included_count`, `excluded_count`,
+  `exclusion_reasons`. `OmittedItem.detail` added.
+- Exclusion reasons now include `unresolved_dependency` /
+  `ambiguous_dependency` (internal imports of the target that do not
+  resolve), `unavailable_source` (dependency not analyzable),
+  `duplicate_information` (identical title+text block), besides
+  `budget_exceeded`, `lower_priority_removed_to_fit`,
+  `test_module_excluded`, `max_dependants`.
+- Every provenance entry with a path carries that file's SHA-256.
+- Source-alone overflow: `build_context_result` returns
+  `ContextBudgetExceeded` (`status = context_budget_exceeded`,
+  `required_tokens`, `available_budget`, target, tokenizer, smallest
+  sufficient ladder budget, suggested next action); `build_context` raises
+  `ContextBudgetError` carrying the same record; CLI `--format json` prints
+  it. The source is never truncated.
+- Resolution schema revision 3: evidence tag `unbound_name`.
+
+### Budget experiment (`experiments/context_budget.py`, `scripts/context_budget_experiment.py`)
+
+Two repositories (CPython 3.12 stdlib, 683 profiled modules; this project,
+40), modules chosen deterministically by measured category plus the
+required `asyncio/tasks.py` and `typing.py`; exact Qwen3 counts; budgets
+8K/16K/32K. Results: `docs/experiments/stage6_context_budget/`
+(`results.jsonl`, `metadata.json`, `report.md`; build times are not
+deterministic, everything else is). Context construction only — **no
+translation was performed; no quality claims.** The `projecttrans` rows
+reflect this working tree at the time of the run (manifest SHA in
+`metadata.json`).
+
+| repo | module | categories | source tokens | 8K | 16K | 32K |
+|---|---|---|---:|---|---|---|
+| cpython_stdlib | `asyncio/tasks.py` | required | 8105 | exceeded → partitioned (2 parts) | ok: 15984 tok, deps 13/15 | ok: 31979 tok, deps 14/15 |
+| cpython_stdlib | `idlelib/editor.py` | many_dependencies | 15282 | exceeded → unsupported (3 parts) | ok: 15996 tok, deps 4/48 | ok: 31999 tok, deps 43/48 |
+| cpython_stdlib | `lzma.py` | medium | 3002 | ok: 7995 tok, deps 3/3 | ok: 14645 tok, deps 3/3 | ok: 23925 tok, deps 3/3 |
+| cpython_stdlib | `multiprocessing/context.py` | conditional_dynamic_imports | 2454 | ok: 7995 tok, deps 15/17 | ok: 15982 tok, deps 15/17 | ok: 31992 tok, deps 17/17 |
+| cpython_stdlib | `pdb.py` | circular_dependencies | 15446 | exceeded → unsupported (3 parts) | ok: 15991 tok, deps 0/21 | ok: 31967 tok, deps 20/21 |
+| cpython_stdlib | `pydoc_data/topics.py` | large | 116308 | exceeded → unsupported (1 parts) | exceeded → unsupported (1 parts) | exceeded → unsupported (1 parts) |
+| cpython_stdlib | `tkinter/commondialog.py` | small | 298 | ok: 7867 tok, deps 1/1 | ok: 15694 tok, deps 1/1 | ok: 31239 tok, deps 1/1 |
+| cpython_stdlib | `tkinter/tix.py` | class_hierarchy | 19113 | exceeded → unsupported (0 parts) | exceeded → partitioned_with_unresolved (5 parts) | ok: 31794 tok, deps 3/3 |
+| cpython_stdlib | `typing.py` | required | 27549 | exceeded → unsupported (0 parts) | exceeded → partitioned_with_unresolved (8 parts) | ok: 31977 tok, deps 9/11 |
+| projecttrans | `projecttrans_rl/analyzer/ast_models.py` | class_hierarchy | 3514 | ok: 7541 tok, deps 2/2 | ok: 7541 tok, deps 2/2 | ok: 7541 tok, deps 2/2 |
+| projecttrans | `projecttrans_rl/analyzer/resolver.py` | large, many_dependencies | 12128 | exceeded → unsupported (3 parts) | ok: 15992 tok, deps 9/10 | ok: 31164 tok, deps 10/10 |
+| projecttrans | `projecttrans_rl/cli/main.py` | conditional_dynamic_imports | 6128 | ok: 7932 tok, deps 9/10 | ok: 15882 tok, deps 9/10 | ok: 31903 tok, deps 9/10 |
+| projecttrans | `projecttrans_rl/context/__init__.py` | small | 269 | ok: 7491 tok, deps 4/4 | ok: 15435 tok, deps 4/4 | ok: 19361 tok, deps 4/4 |
+| projecttrans | `projecttrans_rl/experiments/context_budget.py` | medium | 2953 | ok: 7935 tok, deps 8/9 | ok: 15751 tok, deps 9/9 | ok: 31537 tok, deps 9/9 |
+
+
+Observations:
+
+- The 3.0 chars/token estimate over-counts Qwen3 tokens for Python by
+  ≈45% (`typing.py`: 39,625 estimated vs 27,549 exact; `asyncio/tasks.py`:
+  12,472 vs 8,105). With the estimate, `typing.py` is wrongly refused at 32K.
+- `asyncio/tasks.py`: source block 8,116 tokens — just over 8K; fits 16K
+  (13/15 direct dependencies' interfaces included) and 32K.
+- `typing.py`: fits only 32K whole (2,646 tokens of dependency
+  interfaces). At 16K it partitions into 8 parts of ≤4,057 source tokens
+  (module interface 10,303 tokens is included in every partition
+  context); 4 parts contain genuine blockers (`compile`/`eval` of forward
+  references, `globals()`, `vars()`, one unbound name). At 8K the module
+  interface alone exceeds the budget → unsupported.
+- 16K contexts for ~15K-token modules (`pdb.py`, `idlelib/editor.py`) are
+  essentially source-only (0–4 dependency interfaces).
+- `pydoc_data/topics.py` (116K tokens, one dict literal) and modules whose
+  largest single statement is a class bigger than the partition budget
+  (`resolver.py`, `pdb.py`, `idlelib/editor.py` at 8K) are unsupported.
+- Included-item counts are not monotonic in the budget (higher-priority
+  large items can displace several small lower-priority ones); token
+  usage is.
+
+### Performance (stdlib manifest, 683 modules)
+
+`import transformers` 0.5 s; tokenizer init from cached snapshot 0.5 s (no
+network). Five contexts: 2.6 s at 16K / 2.8 s at 32K with exact counting
+(counting 12–16 % of time) vs 2.2–2.4 s approximate. Repeated
+`asyncio/tasks.py` @32K: first 0.94 s (shard loads), then ~0.16 s (counting
+≈40 % ≈ 65 ms) — no count cache added (not justified). Peak RSS 437 MB
+(tokenizer +160 MB, store open +264 MB, contexts negligible); peak traced
+allocation for one `typing.py` @32K context 12.6 MB. Full experiment
+(2 repos, 14 modules × 3 budgets, profiling 723 modules) ≈36 s.
+
+### Oversized modules: semantic partition analysis (`context/partition.py`)
+
+Implemented as analysis (CLI `projecttrans partition`); nothing is
+translated or rewritten.
+
+- **Units** = top-level statements with contiguous line ranges (leading
+  comments/blank lines go to the next statement, decorators start their
+  unit, last unit runs to EOF): concatenation reproduces the source
+  byte-for-byte (`coverage_ok`, tested). Conditional definitions inside a
+  top-level `if`/`try` stay one unit.
+- **Dependencies** from Stage 3 evidence (reference groups and calls with
+  positions); ambiguous references depend on all candidates.
+  *Definition-time* edges (module scope and class bodies: decorators,
+  defaults, bases, class attributes, module statements) must be satisfied
+  before a unit runs; *call-time* edges (inside function bodies) can be
+  satisfied by an interface/forward declaration.
+- **Groups** = SCCs of definition-time edges (never split). Partitions are
+  packed greedily in definition-time dependency order (ties by source
+  position) to `budget − module_interface_tokens − reserve` (reserve 10 %).
+  Each partition context = its source + the **full module interface**
+  (covers call-time dependencies, including calls on values of unknown
+  type that static analysis cannot attribute) + notes.
+- **Blocking issues** (partition `dependencies_resolved = false`, never
+  `independently_translatable`): unbound names, `eval`/`exec`/`compile`/
+  `__import__`/`import_module`, `globals()`/`locals()`/`vars()`, module
+  `__getattr__`, wildcard imports with unknown exports. Attribute access on
+  values of unknown type (incl. `getattr` on objects, class `__getattr__`)
+  is counted as `unverified_count`, not blocking.
+- **Unsupported** (with reasons): parse errors; module-level dynamic
+  namespace manipulation; module interface + reserve ≥ budget; any single
+  statement or definition-time group larger than the partition budget.
+- `__all__` → defining partitions (`()` for names not defined in the
+  module); `initialization_order` = original statement order.
+
+**Integration design (Stage 7+; not implemented).** Partitions are
+translation work units, not execution units:
+1. Generate one shared C++ header from the module interface (all
+   partitions' declarations; forward declarations for call-time cycles).
+2. Translate each partition with its source + the shared interface; each
+   produces definitions for exactly the names in `defines`.
+3. Assemble: definitions in partition order; module-level statements
+   (`statement` units) become an init routine that runs them in
+   `initialization_order` (the original order), preserving Python's
+   import-time semantics, including class bodies and decorators.
+4. Verify: every name in every partition's `defines` is defined exactly
+   once; every `required_names` entry is declared in the header; `__all__`
+   maps to exported symbols; the original source hash is recorded.
+
+### Tests
+
+New: `tests/test_tokenizer_budget.py` (16, fake non-additive tokenizer, no
+network), `tests/test_partition.py` (13), `tests/test_qwen_tokenizer.py`
+(3, marker `qwen_tokenizer`, opt-in via
+`PROJECTTRANS_RUN_TOKENIZER_TESTS=1`). Core suite: 266 passed, 4 skipped
+(1 version-specific PEP 695 test + 3 opt-in tokenizer tests) on CPython
+3.11.18, 3.12.16, 3.14.10 **without** `transformers` installed; with
+`transformers` 5.24.1 and tokenizer tests enabled: 269 passed, 1 skipped
+on all three.
+
+### Reproducibility
+
+Record the pinned model revision (default config), tokenizer identity
+(bundle `tokenizer`), context config fingerprint, manifest SHA-256 and
+`budget_ladder`. Tokenizer files are cached under the Hugging Face cache;
+the `files_sha256` in the identity detects changed files.
+
+### Known limitations
+
+- Chat-template / system-prompt / generation tokens are **not** in the
+  budget yet (Stage 7 prompt construction must reserve them; Qwen3
+  `model_max_length` is 131,072).
+- Default `context.tokenizer` remains `approximate` for dependency-free use;
+  exact budgets require `tokenizer = "qwen"`.
+- Partitioning never splits inside a top-level class: classes larger than
+  the partition budget (common in large modules) make the module
+  unsupported at that budget. Method-level partitioning is future work.
+- Module interface size can exceed small budgets (`typing.py` at 8K).
+- Calls on values of unknown type are covered only by including the whole
+  module interface, not by precise dependencies.
+- Partition integration is designed, not implemented or validated.
+- Experiment sample: 14 modules from 2 repositories — indicative, not a
+  benchmark.
+
 ## Not implemented
 
-Stages 6–12 (translation, evaluator/sandbox, dataset, rewards,
+Stages 7–13 (translation, evaluator/sandbox, dataset, rewards,
 QLoRA, GRPO, final evaluation). No model code, notebooks or training exist.

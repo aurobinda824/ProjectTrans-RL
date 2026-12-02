@@ -114,7 +114,32 @@ configuration. - Every included fact can be traced to a
 file/symbol/line. - Static facts are distinct from inferred
 descriptions.
 
-## Stage 6 --- Baseline translation
+## Stage 6 --- Tokenizer-aware context budgeting and oversized modules (inserted after Stage 5 review)
+
+Later stages were renumbered by one; their former numbers are kept in the
+headings.
+
+Replace approximate token estimates with the real `Qwen/Qwen3-8B` tokenizer
+(pinned revision), measure context budgets, and design safe handling of
+modules that do not fit one context. No translation, training or RL.
+
+Implement: - Optional, lazily imported tokenizer layer (tokenizer files only,
+pinned revision, identity metadata, no silent fallback). - Exact budget
+enforcement on the assembled context; structured
+`context_budget_exceeded` results (source never truncated). - Exclusion
+reasons and per-item provenance (file hash, priority, tokens). -
+Reproducible 8K/16K/32K budget experiment (JSONL + report). - Semantic
+partition analysis (or a documented plan) that never discards source.
+
+Acceptance: - Core analyzer/manifest/context code runs without ML
+dependencies; tokenizer tests are opt-in and network-independent for the
+core suite. - Assembled context tokens <= budget for exact counters. -
+Experiment results recorded for small/medium/large/many-dependency/
+cyclic/class-hierarchy/dynamic-import modules incl. `asyncio/tasks.py`
+and `typing.py`. - Partitions are never reported as independently
+translatable when their dependencies are unresolved.
+
+## Stage 7 --- Baseline translation (formerly Stage 6)
 
 Create a provider interface and a Hugging Face Qwen3 implementation. The
 local test suite must use a mock provider so it does not need GPU/model
@@ -132,7 +157,7 @@ Acceptance: - At least one small multi-file project is translated into a
 target workspace. - Generated outputs are validated before writing. -
 Baseline metrics are saved.
 
-## Stage 7 --- Evaluator
+## Stage 8 --- Evaluator (formerly Stage 7)
 
 Implement safe evaluation behind an explicit sandbox interface.
 
@@ -147,7 +172,7 @@ broken samples fail with useful diagnostics. - No generated native
 binary runs on the host without configured isolation. - If sandbox is
 unavailable, evaluator refuses execution and documents setup.
 
-## Stage 8 --- Dataset and trajectory preparation
+## Stage 9 --- Dataset and trajectory preparation (formerly Stage 8)
 
 Create repository-level records, source/target pairs where available,
 test metadata, licenses/provenance, and train/validation/test split by
@@ -158,7 +183,7 @@ Hidden tests are not present in model prompts. - Missing tests are
 marked as missing, not passed. - Data validation catches malformed
 records and missing files.
 
-## Stage 9 --- Reward design
+## Stage 10 --- Reward design (formerly Stage 9)
 
 Implement independent reward components: - Build reward. -
 Differential/test correctness. - Project completeness. - Interface
@@ -173,7 +198,7 @@ cannot receive a high reward merely by compiling. - Missing test
 coverage is not interpreted as correctness. - Reward calculations are
 reproducible.
 
-## Stage 10 --- Qwen3-8B QLoRA/SFT experiment
+## Stage 11 --- Qwen3-8B QLoRA/SFT experiment (formerly Stage 10)
 
 Create Kaggle notebook(s) and reusable training scripts.
 
@@ -189,9 +214,9 @@ Acceptance: - Model loads. - One tiny training step completes. - Adapter
 saves and reloads. - A held-out prompt can be evaluated. - Checkpoint
 metadata is complete.
 
-## Stage 11 --- GRPO experiment
+## Stage 12 --- GRPO experiment (formerly Stage 11)
 
-Only proceed after Stages 6--10 work.
+Only proceed after Stages 7--11 work.
 
 Start with a narrow decision: - Given project context and one source
 module, generate a candidate target module or repair. - Generate a very
@@ -208,7 +233,7 @@ RL adapter are compared on the same repository-level held-out set. - If
 GRPO does not fit or is unstable, document the failure and preserve a
 valid non-RL baseline. Do not claim RL results.
 
-## Stage 12 --- Local evaluation and final report
+## Stage 13 --- Local evaluation and final report (formerly Stage 12)
 
 Export adapters and experiment manifests. Locally run: - Analyzer. -
 Translation artifact validation. - C++ build/test in sandbox. -

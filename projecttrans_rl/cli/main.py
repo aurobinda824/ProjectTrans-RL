@@ -10,7 +10,9 @@ Commands:
     projecttrans manifest <repo> --output DIR [--overwrite] [--config FILE]   (Stage 5)
     projecttrans inspect <manifest-dir> [--module M] [--symbol ID] [--depth N]
     projecttrans context <manifest-dir> --repo <repo> --module M [--max-tokens N]
-                         [--format text|json] [--config FILE] [--output FILE]
+                         [--tokenizer approximate|qwen] [--format text|json] [--config FILE] [--output FILE]
+    projecttrans partition <manifest-dir> --repo <repo> --module M [--max-tokens N]
+                         [--tokenizer approximate|qwen] [--format text|json] [--config FILE]   (Stage 6)
     projecttrans show-config [--config FILE]
     projecttrans version
 
@@ -124,9 +126,20 @@ def _build_parser() -> argparse.ArgumentParser:
     ctx.add_argument("--repo", type=Path, required=True, help="Repository root the manifest was built from.")
     ctx.add_argument("--module", required=True, help="Target module path or node ID.")
     ctx.add_argument("--max-tokens", type=int, default=None, help="Override context.max_tokens.")
+    ctx.add_argument("--tokenizer", choices=("approximate", "qwen"), default=None,
+                     help="Override context.tokenizer (qwen = exact Qwen3 tokenizer; needs .[tokenizer]).")
     ctx.add_argument("--format", choices=("text", "json"), default="text", help="Output format (default: text).")
     ctx.add_argument("--config", type=Path, default=None, help="TOML config file.")
     ctx.add_argument("--output", "-o", type=Path, default=None, help="Write output to FILE instead of stdout.")
+
+    par = sub.add_parser("partition", help="Semantic partition analysis for a module that may exceed the budget.")
+    par.add_argument("manifest", type=Path, help="Manifest directory.")
+    par.add_argument("--repo", type=Path, required=True, help="Repository root the manifest was built from.")
+    par.add_argument("--module", required=True, help="Target module path or node ID.")
+    par.add_argument("--max-tokens", type=int, default=None, help="Override context.max_tokens.")
+    par.add_argument("--tokenizer", choices=("approximate", "qwen"), default=None, help="Override context.tokenizer.")
+    par.add_argument("--format", choices=("text", "json"), default="text", help="Output format (default: text).")
+    par.add_argument("--config", type=Path, default=None, help="TOML config file.")
 
     show = sub.add_parser("show-config", help="Print the effective configuration as JSON.")
     show.add_argument("--config", type=Path, default=None, help="TOML config file.")
@@ -301,6 +314,33 @@ def _inspect_text(store, module: str | None, symbol: str | None, depth: int) -> 
     return "\n".join(lines) + "\n"
 
 
+def _context_cfg(cfg: ProjectConfig, args: argparse.Namespace):
+    ccfg = cfg.context
+    if getattr(args, "max_tokens", None) is not None:
+        ccfg = dataclasses.replace(ccfg, max_tokens=args.max_tokens)
+    if getattr(args, "tokenizer", None) is not None:
+        ccfg = dataclasses.replace(ccfg, tokenizer=args.tokenizer)
+    return ccfg
+
+
+def _partition_text(plan) -> str:
+    lines = [
+        f"Module: {plan.target_path}   status: {plan.status}",
+        f"Source tokens: {plan.source_tokens}   budget: {plan.budget}   module interface: "
+        f"{plan.module_interface_tokens}   partition source budget: {plan.partition_source_budget}   ({plan.token_counter})",
+        f"Units: {len(plan.units)}   definition-time cycles: {len(plan.groups)}   coverage_ok: {plan.coverage_ok}",
+    ]
+    for r in plan.reasons:
+        lines.append(f"Reason: {r}")
+    for p in plan.partitions:
+        lines.append(
+            f"  {p.partition_id}: {p.tokens} tokens, units {p.unit_ids[0]}..{p.unit_ids[-1]} ({len(p.unit_ids)}), "
+            f"lines {', '.join(f'{a}-{b}' for a, b in p.line_ranges)}; depends on {', '.join(p.depends_on_partitions) or '-'}; "
+            f"resolved={p.dependencies_resolved} independent={p.independently_translatable}"
+            + (" OVERSIZED" if p.oversized else ""))
+    return "\n".join(lines) + "\n"
+
+
 def _emit(text: str, output: Path | None, stdout: TextIO) -> None:
     if output is None:
         stdout.write(text)
@@ -436,10 +476,23 @@ def main(argv: Sequence[str] | None = None, stdout: TextIO | None = None, stderr
         from ..analyzer.store import AnalysisStore
         from ..context import ContextError, build_context
 
-        ccfg = cfg.context if args.max_tokens is None else dataclasses.replace(cfg.context, max_tokens=args.max_tokens)
+        from ..context import ContextBudgetError, counter_from_config
+        from ..translator.tokenizer import TokenizerUnavailableError
+
+        ccfg = _context_cfg(cfg, args)
+        try:
+            counter = counter_from_config(ccfg, cfg.model)
+        except TokenizerUnavailableError as exc:
+            err.write(f"projecttrans: {exc}\n")
+            return EXIT_USAGE
         try:
             store = AnalysisStore.open(args.manifest)
-            bundle = build_context(store, args.repo, args.module, ccfg)
+            bundle = build_context(store, args.repo, args.module, ccfg, counter=counter)
+        except ContextBudgetError as exc:
+            if args.format == "json" and exc.result is not None:
+                _emit(exc.result.to_json(), args.output, out)
+            err.write(f"projecttrans: {exc}\n")
+            return EXIT_USAGE
         except (ManifestError, ContextError) as exc:
             err.write(f"projecttrans: {exc}\n")
             return EXIT_USAGE
@@ -447,11 +500,33 @@ def main(argv: Sequence[str] | None = None, stdout: TextIO | None = None, stderr
             text = bundle.to_json()
         else:
             text = bundle.render() + (
-                f"\n# context: {bundle.used_tokens}/{bundle.max_tokens} tokens ({bundle.token_counter}); "
+                f"\n# context: {bundle.assembled_tokens}/{bundle.max_tokens} tokens ({bundle.token_counter}"
+                f"{'' if bundle.token_counts_exact else ', APPROXIMATE'}); "
                 f"{len(bundle.items)} items, {len(bundle.omitted)} omitted; redactions: "
                 f"{sum(bundle.redactions.values())}\n"
             )
         _emit(text, args.output, out)
+        return EXIT_OK
+
+    if args.command == "partition":
+        from ..analyzer.manifest import ManifestError
+        from ..analyzer.store import AnalysisStore
+        from ..context import ContextError, counter_from_config
+        from ..context.partition import plan_partitions
+        from ..translator.tokenizer import TokenizerUnavailableError
+
+        ccfg = _context_cfg(cfg, args)
+        try:
+            counter = counter_from_config(ccfg, cfg.model)
+            store = AnalysisStore.open(args.manifest)
+            plan = plan_partitions(store, str(args.repo), args.module, budget=ccfg.max_tokens, counter=counter)
+        except (TokenizerUnavailableError, ManifestError, ContextError, KeyError) as exc:
+            err.write(f"projecttrans: {exc}\n")
+            return EXIT_USAGE
+        if args.format == "json":
+            out.write(plan.to_json())
+        else:
+            out.write(_partition_text(plan))
         return EXIT_OK
 
     parser.error(f"unknown command {args.command!r}")

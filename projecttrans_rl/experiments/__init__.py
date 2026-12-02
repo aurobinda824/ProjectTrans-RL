@@ -1,5 +1,5 @@
-"""Experiment configuration, metrics and reproducibility metadata (Stage 10+).
+"""Experiment configuration, metrics and reproducibility metadata.
 
-Not implemented yet. This package is a placeholder created in Stage 0 so the
-architecture boundaries in CLAUDE.md exist from the start.
+Stage 6: :mod:`projecttrans_rl.experiments.context_budget` (context
+construction measurements only; no model inference).
 """

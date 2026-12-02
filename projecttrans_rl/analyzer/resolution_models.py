@@ -19,7 +19,9 @@ from ..diagnostics import Diagnostic
 from .ast_models import SourceSpan, to_jsonable
 
 RESOLUTION_SCHEMA_VERSION = "1"
-RESOLUTION_SCHEMA_REVISION = 2
+RESOLUTION_SCHEMA_REVISION = 3
+"""Revision 3 (Stage 6): evidence tag ``unbound_name`` on names not bound in
+any enclosing scope."""
 """Revision 2 (audit): ``Resolution.possible_origins``, ``ModuleGraph.order_kind``,
 evidence tags ``c3_mro``/``wildcard_origin_unknown``/``wildcard_collision``/
 ``may_be_shadowed_by_wildcard``/``overridden_in_subclass``; ``approximate_mro``
