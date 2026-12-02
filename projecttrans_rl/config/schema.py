@@ -366,6 +366,75 @@ class TranslationConfig:
 
 
 @dataclass(frozen=True)
+class EvaluatorConfig:
+    """Stage 8 evaluator: sandbox, C++17 toolchain, limits and comparison.
+
+    Generated C++ (and the original Python project) only ever run inside a
+    verified sandbox. ``sandbox = "disabled"`` refuses every build and run.
+    """
+
+    sandbox: str = "auto"
+    """``auto`` (first verified of docker, podman, bubblewrap), ``docker``,
+    ``podman``, ``bubblewrap`` or ``disabled``."""
+    container_image: str = "gcc:13"
+    """Image for docker/podman (GCC 13; must also provide ``python3`` for
+    differential tests). Recorded with its image ID at run time."""
+    compiler: str = "g++"
+    min_gcc_major: int = 13
+    cxx_standard: str = "c++17"
+    warning_flags: tuple[str, ...] = ("-Wall", "-Wextra", "-pedantic")
+    extra_flags: tuple[str, ...] = ("-O0",)
+    """Never used to silence warnings (``-w``/``-Wno-*`` are rejected)."""
+    build_mode: str = "auto"
+    """``auto`` (executable if the project defines ``main``, else library),
+    ``library`` or ``executable``."""
+    python_executable: str = "python3"
+    compile_timeout_seconds: float = 120.0
+    run_timeout_seconds: float = 10.0
+    compile_memory_mb: int = 2048
+    run_memory_mb: int = 512
+    compile_max_processes: int = 32
+    run_max_processes: int = 16
+    max_output_bytes: int = 262_144
+    """Per stream (stdout, stderr) per sandboxed command; exceeding it kills the command."""
+    max_written_file_mb: int = 256
+    tmpfs_mb: int = 256
+    max_input_files: int = 5000
+    max_input_file_bytes: int = 4 * 1024 * 1024
+    max_input_total_bytes: int = 128 * 1024 * 1024
+    float_rel_tol: float = 1e-9
+    float_abs_tol: float = 1e-12
+    int_float_equivalent: bool = True
+    """Python ``int`` vs C++ floating result: compare numerically (noted)."""
+    exception_match: str = "mapped"
+    """``mapped`` (Python exception class must map to the C++ exception type)
+    or ``any`` (any exception on both sides matches)."""
+
+    def __post_init__(self) -> None:
+        if self.sandbox not in ("auto", "docker", "podman", "bubblewrap", "disabled"):
+            raise ConfigError("evaluator.sandbox must be auto, docker, podman, bubblewrap or disabled")
+        if self.min_gcc_major < 1:
+            raise ConfigError("evaluator.min_gcc_major must be >= 1")
+        if self.cxx_standard != "c++17":
+            raise ConfigError("evaluator.cxx_standard is fixed to c++17 (target language)")
+        for flag in (*self.warning_flags, *self.extra_flags):
+            if not flag.startswith("-") or flag == "-w" or flag.startswith("-Wno-") or flag.startswith("-std="):
+                raise ConfigError(f"evaluator flag {flag!r} not allowed (no warning suppression; std is fixed)")
+        if self.build_mode not in ("auto", "library", "executable"):
+            raise ConfigError("evaluator.build_mode must be auto, library or executable")
+        if self.exception_match not in ("mapped", "any"):
+            raise ConfigError("evaluator.exception_match must be mapped or any")
+        for name in ("compile_timeout_seconds", "run_timeout_seconds", "float_rel_tol", "float_abs_tol"):
+            if getattr(self, name) < 0 or (name.endswith("seconds") and getattr(self, name) == 0):
+                raise ConfigError(f"evaluator.{name} must be > 0")
+        for name in ("compile_memory_mb", "run_memory_mb", "compile_max_processes", "run_max_processes",
+                     "max_output_bytes", "max_written_file_mb", "tmpfs_mb", "max_input_files",
+                     "max_input_file_bytes", "max_input_total_bytes"):
+            if getattr(self, name) <= 0:
+                raise ConfigError(f"evaluator.{name} must be > 0")
+
+
+@dataclass(frozen=True)
 class ProjectConfig:
     """Top-level configuration."""
 
@@ -377,6 +446,7 @@ class ProjectConfig:
     model: ModelConfig = field(default_factory=ModelConfig)
     generation: GenerationConfig = field(default_factory=GenerationConfig)
     translation: TranslationConfig = field(default_factory=TranslationConfig)
+    evaluator: EvaluatorConfig = field(default_factory=EvaluatorConfig)
 
     def __post_init__(self) -> None:
         if self.schema_version != CONFIG_SCHEMA_VERSION:

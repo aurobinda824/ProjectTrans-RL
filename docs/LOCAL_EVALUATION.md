@@ -81,3 +81,30 @@ version and flags. - Sandbox image/version. - Seed where applicable.
 
 The evaluator should not need the model weights to assess saved
 translations.
+
+## 7. Implemented evaluator (Stage 8)
+
+``` bash
+# one translated project vs its original Python project (differential cases optional)
+projecttrans evaluate examples/tiny_geometry path/to/workspace --out /tmp/ev \
+    --cases evaluation/tiny_geometry/cases.json [--sandbox auto|bubblewrap|docker|podman|disabled] [--format json]
+# every condition of a saved Stage 7 run
+projecttrans evaluate-run docs/experiments/stage7_translation_baseline/kaggle_20261202-134140/run/baseline \
+    examples/tiny_geometry --out /tmp/ev_abc --cases evaluation/tiny_geometry/cases.json
+```
+
+Exit codes: 0 evaluated (whatever the results), 2 usage error, 3 refused (no verified sandbox or no supported
+compiler; nothing was built or run). Output: `report.json` (versioned, schema `1`), `report.md`, build logs,
+generated harnesses, and staged read-only copies of the inputs. The output directory must be new or empty.
+
+Reports (schema 2) keep six metric groups separate (structural, compilation, linking, runtime, behavioural
+equivalence, completeness) and never combine them. Each report has `integrity` (input hashes, case ids, evaluator
+commit, compiler, sandbox and seccomp policy hash) and `translation` (model, revisions, condition, prompt and
+generation settings, read from the Stage 7 `metadata.json` next to the workspace).
+
+Local requirements: `bubblewrap`, `libseccomp`, unprivileged user namespaces, GCC ≥ 13, x86_64. Re-derive or
+check the syscall allowlist after toolchain upgrades with `python scripts/seccomp_profile.py <new dir>` (needs a
+readable `dmesg`).
+`not_run`, `unsupported` and `reference_error` cases are reported separately from `pass`/`fail`. A project
+without tests is `no_tests_found`, never "passed". See `docs/IMPLEMENTATION_NOTES.md` (Stage 8) and
+`docs/SECURITY_AND_REPRODUCIBILITY.md` §8.

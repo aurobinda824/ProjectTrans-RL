@@ -364,8 +364,12 @@ class QwenHFProvider:
                                           streamer=_Timing())
             torch.cuda.synchronize(dev)
         except torch.cuda.OutOfMemoryError as exc:
+            err = ProviderError(f"cuda_oom during generation (prompt {n_in} tokens): {exc}")
+            err.extra = {"prompt_tokens": n_in, "seconds_until_oom": round(time.perf_counter() - t0, 3),  # type: ignore[attr-defined]
+                         "peak_allocated_bytes": int(torch.cuda.max_memory_allocated(dev)),
+                         "peak_reserved_bytes": int(torch.cuda.max_memory_reserved(dev))}
             torch.cuda.empty_cache()
-            raise ProviderError(f"cuda_oom during generation (prompt {n_in} tokens): {exc}") from exc
+            raise err from exc
         t_end = time.perf_counter()
         latency = t_end - t0
         new = out[0, n_in:].tolist()

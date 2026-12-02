@@ -1,0 +1,3539 @@
+{
+  "build": {
+    "archive": null,
+    "counts": {
+      "compile_success": false,
+      "diagnostic_categories": {
+        "compile_error": 76,
+        "missing_std_include": 25,
+        "warning": 4
+      },
+      "errors": 101,
+      "header_diagnostic_categories": {
+        "compile_error": 13,
+        "missing_std_include": 9
+      },
+      "headers": 4,
+      "headers_self_contained": 0,
+      "link_success": null,
+      "sources": 4,
+      "sources_compiled": 0,
+      "warnings": 4
+    },
+    "defines_main": false,
+    "header_checks": [
+      {
+        "command": [
+          "g++",
+          "-std=c++17",
+          "-Wall",
+          "-Wextra",
+          "-pedantic",
+          "-O0",
+          "-fno-diagnostics-color",
+          "-fmessage-length=0",
+          "-fdiagnostics-plain-output",
+          "-I/work/src/include",
+          "-fsyntax-only",
+          "/work/out/hdr/h0000.cpp"
+        ],
+        "diagnostics": [
+          {
+            "category": "compile_error",
+            "column": 7,
+            "file": "include/geometry/__init__.hpp",
+            "line": 5,
+            "message": "\u2018shapes\u2019 has not been declared",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 7,
+            "file": "include/geometry/__init__.hpp",
+            "line": 6,
+            "message": "\u2018shapes\u2019 has not been declared",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 7,
+            "file": "include/geometry/__init__.hpp",
+            "line": 7,
+            "message": "\u2018shapes\u2019 has not been declared",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 7,
+            "file": "include/geometry/__init__.hpp",
+            "line": 8,
+            "message": "\u2018vector\u2019 has not been declared",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 7,
+            "file": "include/geometry/__init__.hpp",
+            "line": 9,
+            "message": "\u2018stats\u2019 has not been declared; did you mean \u2018static\u2019?",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 7,
+            "file": "include/geometry/__init__.hpp",
+            "line": 10,
+            "message": "\u2018stats\u2019 has not been declared; did you mean \u2018static\u2019?",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          }
+        ],
+        "errors": 6,
+        "exit_code": 1,
+        "log": "include__geometry____init__.hpp.log",
+        "name": "include/geometry/__init__.hpp",
+        "seconds": 0.101,
+        "status": "error",
+        "warnings": 0
+      },
+      {
+        "command": [
+          "g++",
+          "-std=c++17",
+          "-Wall",
+          "-Wextra",
+          "-pedantic",
+          "-O0",
+          "-fno-diagnostics-color",
+          "-fmessage-length=0",
+          "-fdiagnostics-plain-output",
+          "-I/work/src/include",
+          "-fsyntax-only",
+          "/work/out/hdr/h0001.cpp"
+        ],
+        "diagnostics": [
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/shapes.hpp",
+            "line": 11,
+            "message": "\u2018string\u2019 in namespace \u2018std\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<string>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 11,
+            "message": "\u2018std::string\u2019 is defined in header \u2018<string>\u2019; this is probably fixable by adding \u2018#include <string>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 23,
+            "file": "include/geometry/shapes.hpp",
+            "line": 12,
+            "message": "\u2018string\u2019 in namespace \u2018std\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<string>"
+          },
+          {
+            "category": "note",
+            "column": 18,
+            "file": "include/geometry/shapes.hpp",
+            "line": 12,
+            "message": "\u2018std::string\u2019 is defined in header \u2018<string>\u2019; this is probably fixable by adding \u2018#include <string>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 24,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 19,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 30,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "expected \u2018,\u2019 or \u2018...\u2019 before \u2018<\u2019 token",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/shapes.hpp",
+            "line": 18,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 18,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 21,
+            "message": "\u2018Vec2\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/shapes.hpp",
+            "line": 23,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 23,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 48,
+            "file": "include/geometry/shapes.hpp",
+            "line": 28,
+            "message": "\u2018Vec2\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 63,
+            "file": "include/geometry/shapes.hpp",
+            "line": 28,
+            "message": "\u2018ORIGIN\u2019 was not declared in this scope",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          }
+        ],
+        "errors": 9,
+        "exit_code": 1,
+        "log": "include__geometry__shapes.hpp.log",
+        "name": "include/geometry/shapes.hpp",
+        "seconds": 0.055,
+        "status": "error",
+        "warnings": 0
+      },
+      {
+        "command": [
+          "g++",
+          "-std=c++17",
+          "-Wall",
+          "-Wextra",
+          "-pedantic",
+          "-O0",
+          "-fno-diagnostics-color",
+          "-fmessage-length=0",
+          "-fdiagnostics-plain-output",
+          "-I/work/src/include",
+          "-fsyntax-only",
+          "/work/out/hdr/h0002.cpp"
+        ],
+        "diagnostics": [
+          {
+            "category": "missing_std_include",
+            "column": 29,
+            "file": "include/geometry/stats.hpp",
+            "line": 6,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 24,
+            "file": "include/geometry/stats.hpp",
+            "line": 6,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 35,
+            "file": "include/geometry/stats.hpp",
+            "line": 6,
+            "message": "expected \u2018,\u2019 or \u2018...\u2019 before \u2018<\u2019 token",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 1,
+            "file": "include/geometry/stats.hpp",
+            "line": 7,
+            "message": "\u2018shapes\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 6,
+            "file": "include/geometry/stats.hpp",
+            "line": 8,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 1,
+            "file": "include/geometry/stats.hpp",
+            "line": 8,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 6,
+            "file": "include/geometry/stats.hpp",
+            "line": 9,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 1,
+            "file": "include/geometry/stats.hpp",
+            "line": 9,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          }
+        ],
+        "errors": 5,
+        "exit_code": 1,
+        "log": "include__geometry__stats.hpp.log",
+        "name": "include/geometry/stats.hpp",
+        "seconds": 0.051,
+        "status": "error",
+        "warnings": 0
+      },
+      {
+        "command": [
+          "g++",
+          "-std=c++17",
+          "-Wall",
+          "-Wextra",
+          "-pedantic",
+          "-O0",
+          "-fno-diagnostics-color",
+          "-fmessage-length=0",
+          "-fdiagnostics-plain-output",
+          "-I/work/src/include",
+          "-fsyntax-only",
+          "/work/out/hdr/h0003.cpp"
+        ],
+        "diagnostics": [
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/vector.hpp",
+            "line": 19,
+            "message": "\u2018string\u2019 in namespace \u2018std\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<string>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/vector.hpp",
+            "line": 19,
+            "message": "\u2018std::string\u2019 is defined in header \u2018<string>\u2019; this is probably fixable by adding \u2018#include <string>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 12,
+            "file": "include/geometry/vector.hpp",
+            "line": 22,
+            "message": "no matching function for call to \u2018geometry::vector::Vec2::Vec2()\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 12,
+            "file": "include/geometry/vector.hpp",
+            "line": 22,
+            "message": "there are 3 candidates",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/vector.hpp",
+            "line": 11,
+            "message": "candidate 1: \u2018geometry::vector::Vec2::Vec2(float, float)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/vector.hpp",
+            "line": 11,
+            "message": "candidate expects 2 arguments, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate 2: \u2018constexpr geometry::vector::Vec2::Vec2(const geometry::vector::Vec2&)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate expects 1 argument, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate 3: \u2018constexpr geometry::vector::Vec2::Vec2(geometry::vector::Vec2&&)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate expects 1 argument, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          }
+        ],
+        "errors": 2,
+        "exit_code": 1,
+        "log": "include__geometry__vector.hpp.log",
+        "name": "include/geometry/vector.hpp",
+        "seconds": 0.032,
+        "status": "error",
+        "warnings": 0
+      }
+    ],
+    "link": {
+      "command": [],
+      "diagnostics": [],
+      "errors": 0,
+      "exit_code": null,
+      "log": null,
+      "name": "link",
+      "seconds": 0.0,
+      "status": "not_run",
+      "warnings": 0
+    },
+    "mode": "library",
+    "notes": [
+      "link check not run: at least one translation unit failed to compile"
+    ],
+    "status": "compile_failed",
+    "units": [
+      {
+        "command": [
+          "g++",
+          "-std=c++17",
+          "-Wall",
+          "-Wextra",
+          "-pedantic",
+          "-O0",
+          "-fno-diagnostics-color",
+          "-fmessage-length=0",
+          "-fdiagnostics-plain-output",
+          "-I/work/src/include",
+          "-c",
+          "/work/src/src/geometry/__init__.cpp",
+          "-o",
+          "/work/out/obj/src__geometry____init__.cpp.o"
+        ],
+        "diagnostics": [
+          {
+            "category": "compile_error",
+            "column": 7,
+            "file": "include/geometry/__init__.hpp",
+            "line": 5,
+            "message": "\u2018shapes\u2019 has not been declared",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 7,
+            "file": "include/geometry/__init__.hpp",
+            "line": 6,
+            "message": "\u2018shapes\u2019 has not been declared",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 7,
+            "file": "include/geometry/__init__.hpp",
+            "line": 7,
+            "message": "\u2018shapes\u2019 has not been declared",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 7,
+            "file": "include/geometry/__init__.hpp",
+            "line": 8,
+            "message": "\u2018vector\u2019 has not been declared",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 7,
+            "file": "include/geometry/__init__.hpp",
+            "line": 9,
+            "message": "\u2018stats\u2019 has not been declared; did you mean \u2018static\u2019?",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 7,
+            "file": "include/geometry/__init__.hpp",
+            "line": 10,
+            "message": "\u2018stats\u2019 has not been declared; did you mean \u2018static\u2019?",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/shapes.hpp",
+            "line": 11,
+            "message": "\u2018string\u2019 in namespace \u2018std\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<string>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 11,
+            "message": "\u2018std::string\u2019 is defined in header \u2018<string>\u2019; this is probably fixable by adding \u2018#include <string>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 23,
+            "file": "include/geometry/shapes.hpp",
+            "line": 12,
+            "message": "\u2018string\u2019 in namespace \u2018std\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<string>"
+          },
+          {
+            "category": "note",
+            "column": 18,
+            "file": "include/geometry/shapes.hpp",
+            "line": 12,
+            "message": "\u2018std::string\u2019 is defined in header \u2018<string>\u2019; this is probably fixable by adding \u2018#include <string>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 24,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 19,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 30,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "expected \u2018,\u2019 or \u2018...\u2019 before \u2018<\u2019 token",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/shapes.hpp",
+            "line": 18,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 18,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 21,
+            "message": "\u2018Vec2\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/shapes.hpp",
+            "line": 23,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 23,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 48,
+            "file": "include/geometry/shapes.hpp",
+            "line": 28,
+            "message": "\u2018Vec2\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 63,
+            "file": "include/geometry/shapes.hpp",
+            "line": 28,
+            "message": "\u2018ORIGIN\u2019 was not declared in this scope",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 29,
+            "file": "include/geometry/stats.hpp",
+            "line": 6,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 24,
+            "file": "include/geometry/stats.hpp",
+            "line": 6,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 35,
+            "file": "include/geometry/stats.hpp",
+            "line": 6,
+            "message": "expected \u2018,\u2019 or \u2018...\u2019 before \u2018<\u2019 token",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 35,
+            "file": "include/geometry/stats.hpp",
+            "line": 7,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 30,
+            "file": "include/geometry/stats.hpp",
+            "line": 7,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 41,
+            "file": "include/geometry/stats.hpp",
+            "line": 7,
+            "message": "expected \u2018,\u2019 or \u2018...\u2019 before \u2018<\u2019 token",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 6,
+            "file": "include/geometry/stats.hpp",
+            "line": 8,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 1,
+            "file": "include/geometry/stats.hpp",
+            "line": 8,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 6,
+            "file": "include/geometry/stats.hpp",
+            "line": 9,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 1,
+            "file": "include/geometry/stats.hpp",
+            "line": 9,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/vector.hpp",
+            "line": 19,
+            "message": "\u2018string\u2019 in namespace \u2018std\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<string>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/vector.hpp",
+            "line": 19,
+            "message": "\u2018std::string\u2019 is defined in header \u2018<string>\u2019; this is probably fixable by adding \u2018#include <string>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 12,
+            "file": "include/geometry/vector.hpp",
+            "line": 22,
+            "message": "no matching function for call to \u2018geometry::vector::Vec2::Vec2()\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 12,
+            "file": "include/geometry/vector.hpp",
+            "line": 22,
+            "message": "there are 3 candidates",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/vector.hpp",
+            "line": 11,
+            "message": "candidate 1: \u2018geometry::vector::Vec2::Vec2(float, float)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/vector.hpp",
+            "line": 11,
+            "message": "candidate expects 2 arguments, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate 2: \u2018constexpr geometry::vector::Vec2::Vec2(const geometry::vector::Vec2&)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate expects 1 argument, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate 3: \u2018constexpr geometry::vector::Vec2::Vec2(geometry::vector::Vec2&&)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate expects 1 argument, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "warning",
+            "column": 12,
+            "file": "include/geometry/vector.hpp",
+            "line": 22,
+            "message": "\u2018geometry::vector::ORIGIN\u2019 defined but not used [-Wunused-variable]",
+            "option": "-Wunused-variable",
+            "severity": "warning",
+            "symbol": null
+          }
+        ],
+        "errors": 23,
+        "exit_code": 1,
+        "log": "src__geometry____init__.cpp.log",
+        "name": "src/geometry/__init__.cpp",
+        "seconds": 0.033,
+        "status": "error",
+        "warnings": 1
+      },
+      {
+        "command": [
+          "g++",
+          "-std=c++17",
+          "-Wall",
+          "-Wextra",
+          "-pedantic",
+          "-O0",
+          "-fno-diagnostics-color",
+          "-fmessage-length=0",
+          "-fdiagnostics-plain-output",
+          "-I/work/src/include",
+          "-c",
+          "/work/src/src/geometry/shapes.cpp",
+          "-o",
+          "/work/out/obj/src__geometry__shapes.cpp.o"
+        ],
+        "diagnostics": [
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/shapes.hpp",
+            "line": 11,
+            "message": "\u2018string\u2019 in namespace \u2018std\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<string>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 11,
+            "message": "\u2018std::string\u2019 is defined in header \u2018<string>\u2019; this is probably fixable by adding \u2018#include <string>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 23,
+            "file": "include/geometry/shapes.hpp",
+            "line": 12,
+            "message": "\u2018string\u2019 in namespace \u2018std\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<string>"
+          },
+          {
+            "category": "note",
+            "column": 18,
+            "file": "include/geometry/shapes.hpp",
+            "line": 12,
+            "message": "\u2018std::string\u2019 is defined in header \u2018<string>\u2019; this is probably fixable by adding \u2018#include <string>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 24,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 19,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 30,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "expected \u2018,\u2019 or \u2018...\u2019 before \u2018<\u2019 token",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/shapes.hpp",
+            "line": 18,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 18,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 21,
+            "message": "\u2018Vec2\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/shapes.hpp",
+            "line": 23,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 23,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 48,
+            "file": "include/geometry/shapes.hpp",
+            "line": 28,
+            "message": "\u2018Vec2\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 63,
+            "file": "include/geometry/shapes.hpp",
+            "line": 28,
+            "message": "\u2018ORIGIN\u2019 was not declared in this scope",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 12,
+            "file": "include/geometry/vector.hpp",
+            "line": 22,
+            "message": "no matching function for call to \u2018geometry::vector::Vec2::Vec2()\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 12,
+            "file": "include/geometry/vector.hpp",
+            "line": 22,
+            "message": "there are 3 candidates",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/vector.hpp",
+            "line": 11,
+            "message": "candidate 1: \u2018geometry::vector::Vec2::Vec2(float, float)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/vector.hpp",
+            "line": 11,
+            "message": "candidate expects 2 arguments, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate 2: \u2018constexpr geometry::vector::Vec2::Vec2(const geometry::vector::Vec2&)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate expects 1 argument, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate 3: \u2018constexpr geometry::vector::Vec2::Vec2(geometry::vector::Vec2&&)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate expects 1 argument, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 19,
+            "file": "src/geometry/shapes.cpp",
+            "line": 11,
+            "message": "\u2018const std::string geometry::shapes::Shape::name\u2019 is not a static data member of \u2018class geometry::shapes::Shape\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 13,
+            "file": "src/geometry/shapes.cpp",
+            "line": 17,
+            "message": "no declaration matches \u2018std::string geometry::shapes::Shape::describe() const\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 13,
+            "file": "src/geometry/shapes.cpp",
+            "line": 17,
+            "message": "no functions named \u2018std::string geometry::shapes::Shape::describe() const\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/shapes.hpp",
+            "line": 6,
+            "message": "\u2018class geometry::shapes::Shape\u2019 defined here",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 36,
+            "file": "src/geometry/shapes.cpp",
+            "line": 21,
+            "message": "\u2018Vec2\u2019 was not declared in this scope; did you mean \u2018geometry::vector::Vec2\u2019?",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "\u2018geometry::vector::Vec2\u2019 declared here",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 40,
+            "file": "src/geometry/shapes.cpp",
+            "line": 21,
+            "message": "template argument 1 is invalid",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 40,
+            "file": "src/geometry/shapes.cpp",
+            "line": 21,
+            "message": "template argument 2 is invalid",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 1,
+            "file": "src/geometry/shapes.cpp",
+            "line": 21,
+            "message": "no declaration matches \u2018geometry::shapes::Polygon::Polygon(const int&)\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 1,
+            "file": "src/geometry/shapes.cpp",
+            "line": 21,
+            "message": "there are 3 candidates",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/shapes.hpp",
+            "line": 15,
+            "message": "candidate 1: \u2018constexpr geometry::shapes::Polygon::Polygon(geometry::shapes::Polygon&&)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/shapes.hpp",
+            "line": 15,
+            "message": "parameter 1 of candidate has type \u2018geometry::shapes::Polygon&&\u2019...",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 43,
+            "file": "src/geometry/shapes.cpp",
+            "line": 21,
+            "message": "...which does not match type \u2018const int&\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/shapes.hpp",
+            "line": 15,
+            "message": "candidate 2: \u2018constexpr geometry::shapes::Polygon::Polygon(const geometry::shapes::Polygon&)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/shapes.hpp",
+            "line": 15,
+            "message": "parameter 1 of candidate has type \u2018const geometry::shapes::Polygon&\u2019...",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 43,
+            "file": "src/geometry/shapes.cpp",
+            "line": 21,
+            "message": "...which does not match type \u2018const int&\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "candidate 3: \u2018geometry::shapes::Polygon::Polygon(int)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 13,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "parameter 1 of candidate has type \u2018int\u2019...",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 43,
+            "file": "src/geometry/shapes.cpp",
+            "line": 21,
+            "message": "...which does not match type \u2018const int&\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/shapes.hpp",
+            "line": 15,
+            "message": "\u2018class geometry::shapes::Polygon\u2019 defined here",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 13,
+            "file": "src/geometry/shapes.cpp",
+            "line": 27,
+            "message": "\u2018Vec2\u2019 was not declared in this scope; did you mean \u2018geometry::vector::Vec2\u2019?",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "\u2018geometry::vector::Vec2\u2019 declared here",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 17,
+            "file": "src/geometry/shapes.cpp",
+            "line": 27,
+            "message": "template argument 1 is invalid",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 17,
+            "file": "src/geometry/shapes.cpp",
+            "line": 27,
+            "message": "template argument 2 is invalid",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 19,
+            "file": "src/geometry/shapes.cpp",
+            "line": 27,
+            "message": "no declaration matches \u2018int geometry::shapes::Polygon::vertices() const\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 19,
+            "file": "src/geometry/shapes.cpp",
+            "line": 27,
+            "message": "no functions named \u2018int geometry::shapes::Polygon::vertices() const\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/shapes.hpp",
+            "line": 15,
+            "message": "\u2018class geometry::shapes::Polygon\u2019 defined here",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 16,
+            "file": "src/geometry/shapes.cpp",
+            "line": 33,
+            "message": "\u2018_vertices\u2019 was not declared in this scope",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 15,
+            "file": "src/geometry/shapes.cpp",
+            "line": 35,
+            "message": "\u2018Vec2\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 15,
+            "file": "src/geometry/shapes.cpp",
+            "line": 36,
+            "message": "\u2018Vec2\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 18,
+            "file": "src/geometry/shapes.cpp",
+            "line": 37,
+            "message": "\u2018v1\u2019 was not declared in this scope; did you mean \u2018y1\u2019?",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 27,
+            "file": "src/geometry/shapes.cpp",
+            "line": 37,
+            "message": "\u2018v2\u2019 was not declared in this scope",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 16,
+            "file": "src/geometry/shapes.cpp",
+            "line": 44,
+            "message": "\u2018_vertices\u2019 was not declared in this scope",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 15,
+            "file": "src/geometry/shapes.cpp",
+            "line": 46,
+            "message": "\u2018Vec2\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 15,
+            "file": "src/geometry/shapes.cpp",
+            "line": 47,
+            "message": "\u2018Vec2\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 19,
+            "file": "src/geometry/shapes.cpp",
+            "line": 48,
+            "message": "\u2018v2\u2019 was not declared in this scope",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 24,
+            "file": "src/geometry/shapes.cpp",
+            "line": 48,
+            "message": "\u2018v1\u2019 was not declared in this scope; did you mean \u2018y1\u2019?",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 1,
+            "file": "src/geometry/shapes.cpp",
+            "line": 53,
+            "message": "\u2018Vec2\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 55,
+            "file": "src/geometry/shapes.cpp",
+            "line": 61,
+            "message": "\u2018Vec2\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 14,
+            "file": "src/geometry/shapes.cpp",
+            "line": 63,
+            "message": "\u2018Vec2\u2019 was not declared in this scope; did you mean \u2018geometry::vector::Vec2\u2019?",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "\u2018geometry::vector::Vec2\u2019 declared here",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 2,
+            "file": "src/geometry/shapes.cpp",
+            "line": 66,
+            "message": "no matching function for call to \u2018geometry::shapes::Polygon::Polygon(<brace-enclosed initializer list>)\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 2,
+            "file": "src/geometry/shapes.cpp",
+            "line": 66,
+            "message": "there are 3 candidates",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "candidate 1: \u2018geometry::shapes::Polygon::Polygon(int)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 13,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "no known conversion for argument 1 from \u2018<brace-enclosed initializer list>\u2019 to \u2018int\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/shapes.hpp",
+            "line": 15,
+            "message": "candidate 2: \u2018constexpr geometry::shapes::Polygon::Polygon(const geometry::shapes::Polygon&)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/shapes.hpp",
+            "line": 15,
+            "message": "no known conversion for argument 1 from \u2018<brace-enclosed initializer list>\u2019 to \u2018const geometry::shapes::Polygon&\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/shapes.hpp",
+            "line": 15,
+            "message": "candidate 3: \u2018constexpr geometry::shapes::Polygon::Polygon(geometry::shapes::Polygon&&)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/shapes.hpp",
+            "line": 15,
+            "message": "no known conversion for argument 1 from \u2018<brace-enclosed initializer list>\u2019 to \u2018geometry::shapes::Polygon&&\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 12,
+            "file": "src/geometry/shapes.cpp",
+            "line": 73,
+            "message": "\u2018width\u2019 was not declared in this scope; did you mean \u2018wcwidth\u2019?",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 20,
+            "file": "src/geometry/shapes.cpp",
+            "line": 73,
+            "message": "\u2018height\u2019 was not declared in this scope",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 2,
+            "file": "src/geometry/shapes.cpp",
+            "line": 76,
+            "message": "expected \u2018}\u2019 at end of input",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 20,
+            "file": "src/geometry/shapes.cpp",
+            "line": 8,
+            "message": "to match this \u2018{\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "warning",
+            "column": 12,
+            "file": "include/geometry/vector.hpp",
+            "line": 22,
+            "message": "\u2018geometry::vector::ORIGIN\u2019 defined but not used [-Wunused-variable]",
+            "option": "-Wunused-variable",
+            "severity": "warning",
+            "symbol": null
+          }
+        ],
+        "errors": 37,
+        "exit_code": 1,
+        "log": "src__geometry__shapes.cpp.log",
+        "name": "src/geometry/shapes.cpp",
+        "seconds": 0.252,
+        "status": "error",
+        "warnings": 1
+      },
+      {
+        "command": [
+          "g++",
+          "-std=c++17",
+          "-Wall",
+          "-Wextra",
+          "-pedantic",
+          "-O0",
+          "-fno-diagnostics-color",
+          "-fmessage-length=0",
+          "-fdiagnostics-plain-output",
+          "-I/work/src/include",
+          "-c",
+          "/work/src/src/geometry/stats.cpp",
+          "-o",
+          "/work/out/obj/src__geometry__stats.cpp.o"
+        ],
+        "diagnostics": [
+          {
+            "category": "missing_std_include",
+            "column": 29,
+            "file": "include/geometry/stats.hpp",
+            "line": 6,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 24,
+            "file": "include/geometry/stats.hpp",
+            "line": 6,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 35,
+            "file": "include/geometry/stats.hpp",
+            "line": 6,
+            "message": "expected \u2018,\u2019 or \u2018...\u2019 before \u2018<\u2019 token",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 1,
+            "file": "include/geometry/stats.hpp",
+            "line": 7,
+            "message": "\u2018shapes\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 6,
+            "file": "include/geometry/stats.hpp",
+            "line": 8,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 1,
+            "file": "include/geometry/stats.hpp",
+            "line": 8,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 6,
+            "file": "include/geometry/stats.hpp",
+            "line": 9,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 1,
+            "file": "include/geometry/stats.hpp",
+            "line": 9,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/shapes.hpp",
+            "line": 11,
+            "message": "\u2018string\u2019 in namespace \u2018std\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<string>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 11,
+            "message": "\u2018std::string\u2019 is defined in header \u2018<string>\u2019; this is probably fixable by adding \u2018#include <string>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 23,
+            "file": "include/geometry/shapes.hpp",
+            "line": 12,
+            "message": "\u2018string\u2019 in namespace \u2018std\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<string>"
+          },
+          {
+            "category": "note",
+            "column": 18,
+            "file": "include/geometry/shapes.hpp",
+            "line": 12,
+            "message": "\u2018std::string\u2019 is defined in header \u2018<string>\u2019; this is probably fixable by adding \u2018#include <string>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 24,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 19,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 30,
+            "file": "include/geometry/shapes.hpp",
+            "line": 17,
+            "message": "expected \u2018,\u2019 or \u2018...\u2019 before \u2018<\u2019 token",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/shapes.hpp",
+            "line": 18,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 18,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 21,
+            "message": "\u2018Vec2\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/shapes.hpp",
+            "line": 23,
+            "message": "\u2018vector\u2019 in namespace \u2018std\u2019 does not name a template type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<vector>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/shapes.hpp",
+            "line": 23,
+            "message": "\u2018std::vector\u2019 is defined in header \u2018<vector>\u2019; this is probably fixable by adding \u2018#include <vector>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 48,
+            "file": "include/geometry/shapes.hpp",
+            "line": 28,
+            "message": "\u2018Vec2\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 63,
+            "file": "include/geometry/shapes.hpp",
+            "line": 28,
+            "message": "\u2018ORIGIN\u2019 was not declared in this scope",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/vector.hpp",
+            "line": 19,
+            "message": "\u2018string\u2019 in namespace \u2018std\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<string>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/vector.hpp",
+            "line": 19,
+            "message": "\u2018std::string\u2019 is defined in header \u2018<string>\u2019; this is probably fixable by adding \u2018#include <string>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 12,
+            "file": "include/geometry/vector.hpp",
+            "line": 22,
+            "message": "no matching function for call to \u2018geometry::vector::Vec2::Vec2()\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 12,
+            "file": "include/geometry/vector.hpp",
+            "line": 22,
+            "message": "there are 3 candidates",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/vector.hpp",
+            "line": 11,
+            "message": "candidate 1: \u2018geometry::vector::Vec2::Vec2(float, float)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/vector.hpp",
+            "line": 11,
+            "message": "candidate expects 2 arguments, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate 2: \u2018constexpr geometry::vector::Vec2::Vec2(const geometry::vector::Vec2&)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate expects 1 argument, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate 3: \u2018constexpr geometry::vector::Vec2::Vec2(geometry::vector::Vec2&&)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate expects 1 argument, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 13,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "\u2018vec2\u2019 was not declared in this scope",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 23,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "template argument 1 is invalid",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 23,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "template argument 2 is invalid",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 51,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "\u2018vec2\u2019 was not declared in this scope",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 61,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "template argument 1 is invalid",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 61,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "template argument 2 is invalid",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 51,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "\u2018vec2\u2019 was not declared in this scope",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 61,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "template argument 1 is invalid",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 61,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "template argument 2 is invalid",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 51,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "\u2018vec2\u2019 was not declared in this scope",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 61,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "template argument 1 is invalid",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 61,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "template argument 2 is invalid",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 39,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "invalid template-id",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 51,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "\u2018vec2\u2019 was not declared in this scope",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 33,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "expected primary-expression before \u2018const\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 72,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "expected primary-expression before \u2018const\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 94,
+            "file": "src/geometry/stats.cpp",
+            "line": 43,
+            "message": "expression list treated as compound expression in initializer [-fpermissive]",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "warning",
+            "column": 12,
+            "file": "include/geometry/vector.hpp",
+            "line": 22,
+            "message": "\u2018geometry::vector::ORIGIN\u2019 defined but not used [-Wunused-variable]",
+            "option": "-Wunused-variable",
+            "severity": "warning",
+            "symbol": null
+          }
+        ],
+        "errors": 33,
+        "exit_code": 1,
+        "log": "src__geometry__stats.cpp.log",
+        "name": "src/geometry/stats.cpp",
+        "seconds": 0.252,
+        "status": "error",
+        "warnings": 1
+      },
+      {
+        "command": [
+          "g++",
+          "-std=c++17",
+          "-Wall",
+          "-Wextra",
+          "-pedantic",
+          "-O0",
+          "-fno-diagnostics-color",
+          "-fmessage-length=0",
+          "-fdiagnostics-plain-output",
+          "-I/work/src/include",
+          "-c",
+          "/work/src/src/geometry/vector.cpp",
+          "-o",
+          "/work/out/obj/src__geometry__vector.cpp.o"
+        ],
+        "diagnostics": [
+          {
+            "category": "missing_std_include",
+            "column": 10,
+            "file": "include/geometry/vector.hpp",
+            "line": 19,
+            "message": "\u2018string\u2019 in namespace \u2018std\u2019 does not name a type",
+            "option": null,
+            "severity": "error",
+            "symbol": "<string>"
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/vector.hpp",
+            "line": 19,
+            "message": "\u2018std::string\u2019 is defined in header \u2018<string>\u2019; this is probably fixable by adding \u2018#include <string>\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 12,
+            "file": "include/geometry/vector.hpp",
+            "line": 22,
+            "message": "no matching function for call to \u2018geometry::vector::Vec2::Vec2()\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 12,
+            "file": "include/geometry/vector.hpp",
+            "line": 22,
+            "message": "there are 3 candidates",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/vector.hpp",
+            "line": 11,
+            "message": "candidate 1: \u2018geometry::vector::Vec2::Vec2(float, float)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 5,
+            "file": "include/geometry/vector.hpp",
+            "line": 11,
+            "message": "candidate expects 2 arguments, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate 2: \u2018constexpr geometry::vector::Vec2::Vec2(const geometry::vector::Vec2&)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate expects 1 argument, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate 3: \u2018constexpr geometry::vector::Vec2::Vec2(geometry::vector::Vec2&&)\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "candidate expects 1 argument, 0 provided",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 23,
+            "file": "src/geometry/vector.cpp",
+            "line": 22,
+            "message": "\u2018Vec\u2019 does not name a type; did you mean \u2018Vec2\u2019?",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 32,
+            "file": "src/geometry/vector.cpp",
+            "line": 22,
+            "message": "expected unqualified-id before \u2018&\u2019 token",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 32,
+            "file": "src/geometry/vector.cpp",
+            "line": 22,
+            "message": "expected \u2018)\u2019 before \u2018&\u2019 token",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 34,
+            "file": "src/geometry/vector.cpp",
+            "line": 22,
+            "message": "expected initializer before \u2018other\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 13,
+            "file": "src/geometry/vector.cpp",
+            "line": 34,
+            "message": "no declaration matches \u2018std::string geometry::vector::Vec2::toString() const\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 13,
+            "file": "src/geometry/vector.cpp",
+            "line": 34,
+            "message": "no functions named \u2018std::string geometry::vector::Vec2::toString() const\u2019",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "note",
+            "column": 7,
+            "file": "include/geometry/vector.hpp",
+            "line": 6,
+            "message": "\u2018class geometry::vector::Vec2\u2019 defined here",
+            "option": null,
+            "severity": "note",
+            "symbol": null
+          },
+          {
+            "category": "compile_error",
+            "column": 12,
+            "file": "src/geometry/vector.cpp",
+            "line": 38,
+            "message": "\u2018const geometry::vector::Vec2 geometry::vector::Vec2::ORIGIN\u2019 is not a static data member of \u2018class geometry::vector::Vec2\u2019",
+            "option": null,
+            "severity": "error",
+            "symbol": null
+          },
+          {
+            "category": "warning",
+            "column": 12,
+            "file": "include/geometry/vector.hpp",
+            "line": 22,
+            "message": "\u2018geometry::vector::ORIGIN\u2019 defined but not used [-Wunused-variable]",
+            "option": "-Wunused-variable",
+            "severity": "warning",
+            "symbol": null
+          }
+        ],
+        "errors": 8,
+        "exit_code": 1,
+        "log": "src__geometry__vector.cpp.log",
+        "name": "src/geometry/vector.cpp",
+        "seconds": 0.268,
+        "status": "error",
+        "warnings": 1
+      }
+    ]
+  },
+  "completeness": {
+    "counts": {
+      "declared": 32,
+      "declared_unsupported_constructs": 14,
+      "defined": 0,
+      "defined_rate": 0.0,
+      "expected_symbols": 32,
+      "implemented_rate": 1.0,
+      "implemented_symbols": 32,
+      "missing": 0,
+      "not_expected_special_methods": 1,
+      "untranslated_modules": 0
+    },
+    "declared_unsupported": [
+      {
+        "construct": "dataclass with frozen=True",
+        "module": "geometry/vector.py",
+        "python_lines": "5-12",
+        "reason": "C++17 does not support frozen dataclasses directly, requires manual implementation of immutability"
+      },
+      {
+        "construct": "type hints with forward references",
+        "module": "geometry/vector.py",
+        "python_lines": "6-12",
+        "reason": "C++17 does not support type hints with forward references directly, requires manual implementation"
+      },
+      {
+        "construct": "Abstract base class with @abstractmethod",
+        "module": "geometry/shapes.py",
+        "python_lines": "",
+        "reason": "C++17 supports abstract classes with pure virtual functions"
+      },
+      {
+        "construct": "Property with @property",
+        "module": "geometry/shapes.py",
+        "python_lines": "",
+        "reason": "C++17 supports accessors with get and set functions"
+      },
+      {
+        "construct": "List of Vec2 with type annotations",
+        "module": "geometry/shapes.py",
+        "python_lines": "",
+        "reason": "C++17 supports std::vector with type annotations"
+      },
+      {
+        "construct": "String formatting with f-strings",
+        "module": "geometry/shapes.py",
+        "python_lines": "",
+        "reason": "C++17 supports string formatting with std::format"
+      },
+      {
+        "construct": "Dynamic import from .vector",
+        "module": "geometry/shapes.py",
+        "python_lines": "",
+        "reason": "C++ does not support dynamic imports"
+      },
+      {
+        "construct": "lambda: Lambda is not recorded as a function; calls inside it are attributed to the enclosing scope.",
+        "module": "geometry/stats.py",
+        "python_lines": "29",
+        "reason": "Lambda functions with nested calls cannot be directly translated to C++17 without changing behavior."
+      },
+      {
+        "construct": "Abstract base class with abstract methods",
+        "module": "geometry/__init__.py",
+        "python_lines": "",
+        "reason": "C++17 supports abstract classes with pure virtual functions"
+      },
+      {
+        "construct": "Class properties",
+        "module": "geometry/__init__.py",
+        "python_lines": "",
+        "reason": "C++17 does not have class properties, use member variables instead"
+      },
+      {
+        "construct": "Dataclass with frozen=True",
+        "module": "geometry/__init__.py",
+        "python_lines": "",
+        "reason": "C++17 does not have dataclasses, use class with private members and public getters"
+      },
+      {
+        "construct": "Optional return type",
+        "module": "geometry/__init__.py",
+        "python_lines": "",
+        "reason": "C++17 does not have Optional, use std::optional"
+      },
+      {
+        "construct": "Generators",
+        "module": "geometry/__init__.py",
+        "python_lines": "",
+        "reason": "C++17 does not have generators, use iterators instead"
+      },
+      {
+        "construct": "Dynamic import",
+        "module": "geometry/__init__.py",
+        "python_lines": "",
+        "reason": "C++17 does not have dynamic imports"
+      }
+    ],
+    "missing": [],
+    "notes": [
+      "no defined symbols available (nothing compiled): only header declarations were checked"
+    ],
+    "symbols": [
+      {
+        "cpp": "geometry::shapes::Shape",
+        "evidence": "header text",
+        "kind": "class",
+        "module": "geometry/shapes.py",
+        "python": "Shape",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Shape::name",
+        "evidence": "header text",
+        "kind": "attribute",
+        "module": "geometry/shapes.py",
+        "python": "Shape.name",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Shape::area",
+        "evidence": "header text",
+        "kind": "method",
+        "module": "geometry/shapes.py",
+        "python": "Shape.area",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Shape::perimeter",
+        "evidence": "header text",
+        "kind": "method",
+        "module": "geometry/shapes.py",
+        "python": "Shape.perimeter",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Shape::describe",
+        "evidence": "header text",
+        "kind": "method",
+        "module": "geometry/shapes.py",
+        "python": "Shape.describe",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Polygon",
+        "evidence": "header text",
+        "kind": "class",
+        "module": "geometry/shapes.py",
+        "python": "Polygon",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Polygon::name",
+        "evidence": "header text",
+        "kind": "attribute",
+        "module": "geometry/shapes.py",
+        "python": "Polygon.name",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Polygon::Polygon",
+        "evidence": "header text",
+        "kind": "constructor",
+        "module": "geometry/shapes.py",
+        "python": "Polygon.__init__",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Polygon::vertices",
+        "evidence": "header text",
+        "kind": "method",
+        "module": "geometry/shapes.py",
+        "python": "Polygon.vertices",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Polygon::area",
+        "evidence": "header text",
+        "kind": "method",
+        "module": "geometry/shapes.py",
+        "python": "Polygon.area",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Polygon::perimeter",
+        "evidence": "header text",
+        "kind": "method",
+        "module": "geometry/shapes.py",
+        "python": "Polygon.perimeter",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Polygon::centroid",
+        "evidence": "header text",
+        "kind": "method",
+        "module": "geometry/shapes.py",
+        "python": "Polygon.centroid",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Rectangle",
+        "evidence": "header text",
+        "kind": "class",
+        "module": "geometry/shapes.py",
+        "python": "Rectangle",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Rectangle::name",
+        "evidence": "header text",
+        "kind": "attribute",
+        "module": "geometry/shapes.py",
+        "python": "Rectangle.name",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Rectangle::Rectangle",
+        "evidence": "header text",
+        "kind": "constructor",
+        "module": "geometry/shapes.py",
+        "python": "Rectangle.__init__",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Rectangle::width",
+        "evidence": "header text",
+        "kind": "attribute",
+        "module": "geometry/shapes.py",
+        "python": "Rectangle.width",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Rectangle::height",
+        "evidence": "header text",
+        "kind": "attribute",
+        "module": "geometry/shapes.py",
+        "python": "Rectangle.height",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::shapes::Rectangle::area",
+        "evidence": "header text",
+        "kind": "method",
+        "module": "geometry/shapes.py",
+        "python": "Rectangle.area",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::stats::total_area",
+        "evidence": "header text",
+        "kind": "function",
+        "module": "geometry/stats.py",
+        "python": "total_area",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::stats::largest",
+        "evidence": "header text",
+        "kind": "function",
+        "module": "geometry/stats.py",
+        "python": "largest",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::stats::by_area",
+        "evidence": "header text",
+        "kind": "function",
+        "module": "geometry/stats.py",
+        "python": "by_area",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::stats::offsets",
+        "evidence": "header text",
+        "kind": "function",
+        "module": "geometry/stats.py",
+        "python": "offsets",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::vector::Vec2",
+        "evidence": "header text",
+        "kind": "class",
+        "module": "geometry/vector.py",
+        "python": "Vec2",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::vector::Vec2::x",
+        "evidence": "header text",
+        "kind": "attribute",
+        "module": "geometry/vector.py",
+        "python": "Vec2.x",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::vector::Vec2::y",
+        "evidence": "header text",
+        "kind": "attribute",
+        "module": "geometry/vector.py",
+        "python": "Vec2.y",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::vector::Vec2::operator+",
+        "evidence": "header text",
+        "kind": "method",
+        "module": "geometry/vector.py",
+        "python": "Vec2.__add__",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::vector::Vec2::operator-",
+        "evidence": "header text",
+        "kind": "method",
+        "module": "geometry/vector.py",
+        "python": "Vec2.__sub__",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::vector::Vec2::scale",
+        "evidence": "header text",
+        "kind": "method",
+        "module": "geometry/vector.py",
+        "python": "Vec2.scale",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::vector::Vec2::dot",
+        "evidence": "header text",
+        "kind": "method",
+        "module": "geometry/vector.py",
+        "python": "Vec2.dot",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::vector::Vec2::cross",
+        "evidence": "header text",
+        "kind": "method",
+        "module": "geometry/vector.py",
+        "python": "Vec2.cross",
+        "status": "declared"
+      },
+      {
+        "cpp": "geometry::vector::Vec2::norm",
+        "evidence": "header text",
+        "kind": "method",
+        "module": "geometry/vector.py",
+        "python": "Vec2.norm",
+        "status": "declared"
+      },
+      {
+        "cpp": "-",
+        "evidence": "__repr__ has no direct C++ counterpart",
+        "kind": "method",
+        "module": "geometry/vector.py",
+        "python": "Vec2.__repr__",
+        "status": "not_expected"
+      },
+      {
+        "cpp": "geometry::vector::ORIGIN",
+        "evidence": "header text",
+        "kind": "variable",
+        "module": "geometry/vector.py",
+        "python": "ORIGIN",
+        "status": "declared"
+      }
+    ],
+    "untranslated_modules": []
+  },
+  "config": {
+    "evaluator": {
+      "build_mode": "auto",
+      "compile_max_processes": 32,
+      "compile_memory_mb": 2048,
+      "compile_timeout_seconds": 120.0,
+      "compiler": "g++",
+      "container_image": "gcc:13",
+      "cxx_standard": "c++17",
+      "exception_match": "mapped",
+      "extra_flags": [
+        "-O0"
+      ],
+      "float_abs_tol": 1e-12,
+      "float_rel_tol": 1e-09,
+      "int_float_equivalent": true,
+      "max_input_file_bytes": 4194304,
+      "max_input_files": 5000,
+      "max_input_total_bytes": 134217728,
+      "max_output_bytes": 262144,
+      "max_written_file_mb": 256,
+      "min_gcc_major": 13,
+      "python_executable": "python3",
+      "run_max_processes": 16,
+      "run_memory_mb": 512,
+      "run_timeout_seconds": 10.0,
+      "sandbox": "auto",
+      "tmpfs_mb": 256,
+      "warning_flags": [
+        "-Wall",
+        "-Wextra",
+        "-pedantic"
+      ]
+    },
+    "fingerprint": "817a290d8c0135cefd58119852855817bb4919c32995616f927214e6d24f3445"
+  },
+  "environment": {
+    "host_platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.44",
+    "host_python": "3.12.16",
+    "python_reference": {
+      "available": true,
+      "python_executable": "python3",
+      "version": "Python 3.14.10"
+    },
+    "sandbox": {
+      "backend": "bubblewrap",
+      "cgroup_scope": true,
+      "isolation": [
+        "user/pid/net/ipc/uts/cgroup namespaces",
+        "uid/gid 65534",
+        "cleared environment",
+        "read-only /usr",
+        "private /proc, minimal /dev",
+        "size-limited /tmp tmpfs",
+        "explicit /work bind mounts only",
+        "die-with-parent",
+        "prlimit rlimits",
+        "systemd user cgroup scope (MemoryMax, MemorySwapMax=0, TasksMax, CPUQuota)"
+      ],
+      "not_provided": [
+        "seccomp filter"
+      ],
+      "verification": {
+        "as_rlimit": "268435456",
+        "cpu_rlimit": "31",
+        "environment_variables": [
+          "HOME",
+          "LANG",
+          "LC_ALL",
+          "PATH",
+          "PWD",
+          "SHLVL",
+          "TMPDIR",
+          "_"
+        ],
+        "fsize_rlimit": "1048576",
+        "memory_max": null,
+        "network_interfaces": [
+          "lo"
+        ],
+        "nproc_rlimit": "16",
+        "pids_max": null,
+        "probe_status": "ok",
+        "uid": "65534",
+        "verified": true,
+        "visible_host_paths": []
+      },
+      "version": "bubblewrap 0.13.1"
+    },
+    "toolchain": {
+      "compiler": "g++",
+      "family": "gcc",
+      "flags": [
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-pedantic",
+        "-O0",
+        "-fno-diagnostics-color",
+        "-fmessage-length=0",
+        "-fdiagnostics-plain-output"
+      ],
+      "major": 16,
+      "problem": null,
+      "supported": true,
+      "target": "x86_64-pc-linux-gnu",
+      "version": "16.2.1",
+      "version_text": "g++ (GCC) 16.2.1 20260810"
+    }
+  },
+  "evaluator_version": "stage8-evaluator-1",
+  "git_commit": "49132d23fbb1cd46753ce83b5987dfbf8b180ccb+dirty",
+  "inputs": {
+    "cases": {
+      "cases": 22,
+      "description": "Hidden differential cases for examples/tiny_geometry (Stage 8). Kept outside the translated source tree and never included in prompts or training data. Expected behaviour is produced by running the original Python code; nothing here states expected values.",
+      "project": "tiny_geometry",
+      "schema_version": "1",
+      "sha256": "2d6f3ca439085f135396a1d6f39b0230a49f70cf439a56c46935b58a1a779e49"
+    },
+    "cpp": {
+      "file_count": 9,
+      "rejected": [],
+      "root_name": "workspace",
+      "tree_sha256": "a424d57881a884518dc0f24875f49546f3f1c20fd17ffbcf8f36cc654a384261"
+    },
+    "python": {
+      "file_count": 5,
+      "rejected": [],
+      "root_name": "tiny_geometry",
+      "tree_sha256": "b5fa23de9d393be58f99bdfb011025b8940f4226b9a2bb3501785ba4c1fc4cf3"
+    }
+  },
+  "kind": "projecttrans_rl.evaluation",
+  "label": "stage7 kaggle 20261202-134140 C project_context",
+  "metrics": {
+    "build": {
+      "compile_success": false,
+      "diagnostic_categories": {
+        "compile_error": 76,
+        "missing_std_include": 25,
+        "warning": 4
+      },
+      "errors": 101,
+      "headers_self_contained": 0,
+      "link_success": null,
+      "sources_compiled": 0,
+      "status": "compile_failed",
+      "warnings": 4
+    },
+    "completeness": {
+      "declared": 32,
+      "declared_unsupported_constructs": 14,
+      "defined": 0,
+      "defined_rate": 0.0,
+      "expected_symbols": 32,
+      "implemented_rate": 1.0,
+      "implemented_symbols": 32,
+      "missing": 0,
+      "not_expected_special_methods": 1,
+      "untranslated_modules": 0
+    },
+    "note": "Four separate metric groups; no combined score. Compilation alone says nothing about behaviour.",
+    "runtime": {
+      "comparable": 0,
+      "crashes": 0,
+      "differential_cases": 22,
+      "exception_mismatches": 0,
+      "failed": 0,
+      "failure_rate": null,
+      "harness_build_errors": 0,
+      "not_run": 17,
+      "original_test_suite": {
+        "execution": "not_run",
+        "status": "no_tests_found",
+        "tests": 0
+      },
+      "output_limit": 0,
+      "output_mismatches": 0,
+      "pass_rate": null,
+      "passed": 0,
+      "program": null,
+      "reference_errors": 0,
+      "timeouts": 0,
+      "unsupported": 5
+    },
+    "structural": {
+      "expected_files": 8,
+      "expected_files_present": 8,
+      "headers": 4,
+      "interfaces_present_rate": 1.0,
+      "missing_files": 0,
+      "sources": 4
+    }
+  },
+  "package_version": "0.1.0.dev0",
+  "runtime": {
+    "cases": [
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "vector.add",
+        "notes": [],
+        "python": {
+          "observe": [
+            {
+              "t": "float",
+              "v": 6.0
+            }
+          ],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "float",
+              "v": 1.0
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "vector.sub",
+        "notes": [],
+        "python": {
+          "observe": [],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "float",
+              "v": -2.0
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "vector.scale",
+        "notes": [],
+        "python": {
+          "observe": [],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "float",
+              "v": 2.5
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "vector.dot",
+        "notes": [],
+        "python": {
+          "observe": [],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "float",
+              "v": 7.25
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "vector.cross",
+        "notes": [],
+        "python": {
+          "observe": [],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "float",
+              "v": 7.0
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "vector.norm",
+        "notes": [],
+        "python": {
+          "observe": [],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "float",
+              "v": 5.0
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "vector.norm_irrational",
+        "notes": [],
+        "python": {
+          "observe": [],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "float",
+              "v": 1.4142135623730951
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "vector.origin",
+        "notes": [],
+        "python": {
+          "observe": [
+            {
+              "t": "float",
+              "v": 0.0
+            }
+          ],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "float",
+              "v": 0.0
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "vector.repr",
+        "notes": [],
+        "python": null,
+        "reason": "__repr__ has no agreed C++ counterpart (name and format are a translation choice)",
+        "seconds": 0.0,
+        "status": "unsupported"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "shapes.rectangle_area",
+        "notes": [],
+        "python": {
+          "observe": [],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "float",
+              "v": 6.0
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "shapes.rectangle_perimeter",
+        "notes": [],
+        "python": {
+          "observe": [],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "float",
+              "v": 10.0
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "shapes.rectangle_describe",
+        "notes": [],
+        "python": {
+          "observe": [],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "str",
+              "v": "rectangle: area=6.000 perimeter=10.000"
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "shapes.rectangle_offset_centroid",
+        "notes": [],
+        "python": {
+          "observe": [],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "float",
+              "v": 3.0
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "shapes.rectangle_invalid",
+        "notes": [],
+        "python": {
+          "observe": null,
+          "result": {
+            "kind": "exception",
+            "message": "width and height must be positive",
+            "type": "ValueError"
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "shapes.triangle_area",
+        "notes": [],
+        "python": {
+          "observe": [],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "float",
+              "v": 6.0
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "shapes.triangle_perimeter",
+        "notes": [],
+        "python": {
+          "observe": [],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "float",
+              "v": 12.0
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "shapes.triangle_centroid",
+        "notes": [],
+        "python": {
+          "observe": [],
+          "result": {
+            "kind": "value",
+            "value": {
+              "t": "float",
+              "v": 1.3333333333333333
+            }
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "shapes.polygon_too_few_vertices",
+        "notes": [],
+        "python": {
+          "observe": null,
+          "result": {
+            "kind": "exception",
+            "message": "a polygon needs at least 3 vertices",
+            "type": "ValueError"
+          },
+          "stage": "expr",
+          "stdout": ""
+        },
+        "reason": "no compiled project objects (libproject.a missing)",
+        "seconds": 0.0,
+        "status": "not_run"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "shapes.polygon_vertex_count",
+        "notes": [],
+        "python": null,
+        "reason": "Python @property 'vertices' is an attribute; C++ may expose a method or a field - no reliable mapping",
+        "seconds": 0.0,
+        "status": "unsupported"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "stats.total_area",
+        "notes": [],
+        "python": null,
+        "reason": "needs a container of polymorphic Shape objects; the C++ ownership convention (raw pointers, shared_ptr, references) is a translation choice",
+        "seconds": 0.0,
+        "status": "unsupported"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "stats.largest_empty",
+        "notes": [],
+        "python": null,
+        "reason": "empty polymorphic container: element type and ownership convention unknown",
+        "seconds": 0.0,
+        "status": "unsupported"
+      },
+      {
+        "cpp": null,
+        "diagnostics": [],
+        "id": "stats.offsets",
+        "notes": [],
+        "python": null,
+        "reason": "generator function: the C++ return type (container, range, callback) is a translation choice",
+        "seconds": 0.0,
+        "status": "unsupported"
+      }
+    ],
+    "differential": {
+      "comparable_cases": 0,
+      "executed_cases": 0,
+      "failure_rate": null,
+      "note": "pass_rate = pass / comparable cases (comparable = harness built or failed to build against the translated interface); unsupported, reference_error and not_run cases are excluded and never counted as passed",
+      "pass_rate": null,
+      "status_counts": {
+        "not_run": 17,
+        "unsupported": 5
+      },
+      "total": 22
+    },
+    "program": null
+  },
+  "schema_version": "1",
+  "started_utc": "2026-12-02T15:25:14+00:00",
+  "status": "evaluated",
+  "structure": {
+    "expected_files": [
+      "include/geometry/__init__.hpp",
+      "include/geometry/shapes.hpp",
+      "include/geometry/stats.hpp",
+      "include/geometry/vector.hpp",
+      "src/geometry/__init__.cpp",
+      "src/geometry/shapes.cpp",
+      "src/geometry/stats.cpp",
+      "src/geometry/vector.cpp"
+    ],
+    "has_migration_map": true,
+    "headers": [
+      "include/geometry/__init__.hpp",
+      "include/geometry/shapes.hpp",
+      "include/geometry/stats.hpp",
+      "include/geometry/vector.hpp"
+    ],
+    "include_dirs": [
+      "include"
+    ],
+    "missing_files": [],
+    "notes": [],
+    "sources": [
+      "src/geometry/__init__.cpp",
+      "src/geometry/shapes.cpp",
+      "src/geometry/stats.cpp",
+      "src/geometry/vector.cpp"
+    ],
+    "unexpected_files": []
+  },
+  "tests": {
+    "data_files": [],
+    "declared_commands": [],
+    "declared_test_dependencies": [],
+    "execution": "not_run",
+    "execution_reason": "no tests found in the repository (missing tests are not counted as passing)",
+    "fixtures": [],
+    "framework": null,
+    "parse_errors": [],
+    "requirement_files": [],
+    "status": "no_tests_found",
+    "test_count": 0,
+    "test_files": [],
+    "tests": []
+  }
+}

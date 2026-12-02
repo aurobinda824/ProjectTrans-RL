@@ -176,6 +176,21 @@ broken samples fail with useful diagnostics. - No generated native
 binary runs on the host without configured isolation. - If sandbox is
 unavailable, evaluator refuses execution and documents setup.
 
+Status (Stage 8 implementation): implemented with a verified bubblewrap
+sandbox (Docker/Podman backend implemented but not exercised locally).
+Known-good fixture: 17/17 supported differential cases pass. Broken
+variants fail with categorized diagnostics. Without a verified sandbox the
+result is `sandbox_unavailable` (CLI exit 3). Initial GCC requirement:
+`>= 13`; the local toolchain is GCC 16.2.1 (GCC 13 comes with the
+`gcc:13` container image). See `docs/IMPLEMENTATION_NOTES.md`.
+
+Stage 8.1 (hardening): seccomp allowlist (default EPERM, no namespace or
+mount syscalls, native ABI only), one sandboxed process per differential
+case with a validated file protocol, completeness states from compiler
+and linker evidence, report schema 2 with integrity and provenance
+metadata. GCC 13 and the Docker/Podman backend are still not validated
+locally.
+
 ## Stage 9 --- Dataset and trajectory preparation (formerly Stage 8)
 
 Create repository-level records, source/target pairs where available,

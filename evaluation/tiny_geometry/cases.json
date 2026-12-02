@@ -1,0 +1,59 @@
+{
+  "schema_version": "1",
+  "project": "tiny_geometry",
+  "description": "Hidden differential cases for examples/tiny_geometry (Stage 8). Kept outside the translated source tree and never included in prompts or training data. Expected behaviour is produced by running the original Python code; nothing here states expected values.",
+  "cases": [
+    {"id": "vector.add", "setup": [{"let": "a", "value": {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [1.5, 2.0]}},
+                                   {"let": "b", "value": {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [-0.5, 4.0]}}],
+     "expr": {"attr": "x", "on": {"binop": "+", "left": {"var": "a"}, "right": {"var": "b"}}},
+     "observe": [{"attr": "y", "on": {"binop": "+", "left": {"var": "a"}, "right": {"var": "b"}}}]},
+    {"id": "vector.sub", "setup": [{"let": "a", "value": {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [1.5, 2.0]}},
+                                   {"let": "b", "value": {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [-0.5, 4.0]}}],
+     "expr": {"attr": "y", "on": {"binop": "-", "left": {"var": "a"}, "right": {"var": "b"}}}},
+    {"id": "vector.scale", "expr": {"attr": "x", "on": {"method": "scale", "on": {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [1.0, 2.0]}, "args": [2.5]}}},
+    {"id": "vector.dot", "expr": {"method": "dot", "on": {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [1.5, 2.0]},
+                                  "args": [{"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [-0.5, 4.0]}]}},
+    {"id": "vector.cross", "expr": {"method": "cross", "on": {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [1.5, 2.0]},
+                                    "args": [{"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [-0.5, 4.0]}]}},
+    {"id": "vector.norm", "expr": {"method": "norm", "on": {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [3.0, 4.0]}}},
+    {"id": "vector.norm_irrational", "expr": {"method": "norm", "on": {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [1.0, 1.0]}}},
+    {"id": "vector.origin", "expr": {"attr": "x", "on": {"ref": {"module": "geometry.vector", "name": "ORIGIN"}}},
+     "observe": [{"attr": "y", "on": {"ref": {"module": "geometry.vector", "name": "ORIGIN"}}}]},
+    {"id": "vector.repr", "expr": {"method": "__repr__", "on": {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [1.5, 2.0]}},
+     "unsupported": "__repr__ has no agreed C++ counterpart (name and format are a translation choice)"},
+    {"id": "shapes.rectangle_area", "expr": {"method": "area", "on": {"call": {"module": "geometry.shapes", "name": "Rectangle"}, "args": [2.0, 3.0]}}},
+    {"id": "shapes.rectangle_perimeter", "expr": {"method": "perimeter", "on": {"call": {"module": "geometry.shapes", "name": "Rectangle"}, "args": [2.0, 3.0]}}},
+    {"id": "shapes.rectangle_describe", "expr": {"method": "describe", "on": {"call": {"module": "geometry.shapes", "name": "Rectangle"}, "args": [2.0, 3.0]}}},
+    {"id": "shapes.rectangle_offset_centroid", "expr": {"attr": "y", "on": {"method": "centroid", "on": {"call": {"module": "geometry.shapes", "name": "Rectangle"},
+       "args": [2.0, 4.0, {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [1.0, 1.0]}]}}}},
+    {"id": "shapes.rectangle_invalid", "expr": {"call": {"module": "geometry.shapes", "name": "Rectangle"}, "args": [-1.0, 2.0]}},
+    {"id": "shapes.triangle_area", "expr": {"method": "area", "on": {"call": {"module": "geometry.shapes", "name": "Polygon"}, "args": [{"list": [
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [0.0, 0.0]},
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [4.0, 0.0]},
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [0.0, 3.0]}]}]}}},
+    {"id": "shapes.triangle_perimeter", "expr": {"method": "perimeter", "on": {"call": {"module": "geometry.shapes", "name": "Polygon"}, "args": [{"list": [
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [0.0, 0.0]},
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [4.0, 0.0]},
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [0.0, 3.0]}]}]}}},
+    {"id": "shapes.triangle_centroid", "expr": {"attr": "x", "on": {"method": "centroid", "on": {"call": {"module": "geometry.shapes", "name": "Polygon"}, "args": [{"list": [
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [0.0, 0.0]},
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [4.0, 0.0]},
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [0.0, 3.0]}]}]}}}},
+    {"id": "shapes.polygon_too_few_vertices", "expr": {"call": {"module": "geometry.shapes", "name": "Polygon"}, "args": [{"list": [
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [0.0, 0.0]},
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [1.0, 1.0]}]}]}},
+    {"id": "shapes.polygon_vertex_count", "expr": {"len": {"attr": "vertices", "on": {"call": {"module": "geometry.shapes", "name": "Polygon"}, "args": [{"list": [
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [0.0, 0.0]},
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [4.0, 0.0]},
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [0.0, 3.0]}]}]}}},
+     "unsupported": "Python @property 'vertices' is an attribute; C++ may expose a method or a field - no reliable mapping"},
+    {"id": "stats.total_area", "expr": {"call": {"module": "geometry.stats", "name": "total_area"}, "args": [{"list": [
+       {"call": {"module": "geometry.shapes", "name": "Rectangle"}, "args": [2.0, 3.0]}]}]},
+     "unsupported": "needs a container of polymorphic Shape objects; the C++ ownership convention (raw pointers, shared_ptr, references) is a translation choice"},
+    {"id": "stats.largest_empty", "expr": {"call": {"module": "geometry.stats", "name": "largest"}, "args": [{"list": []}]},
+     "unsupported": "empty polymorphic container: element type and ownership convention unknown"},
+    {"id": "stats.offsets", "expr": {"len": {"list_of": {"call": {"module": "geometry.stats", "name": "offsets"}, "args": [{"list": [
+       {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [0.0, 0.0]}]}, {"call": {"module": "geometry.vector", "name": "Vec2"}, "args": [1.0, 1.0]}]}}},
+     "unsupported": "generator function: the C++ return type (container, range, callback) is a translation choice"}
+  ]
+}

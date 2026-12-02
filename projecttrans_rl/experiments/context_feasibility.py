@@ -155,7 +155,10 @@ def run_context_feasibility(
             gen = provider.generate(messages, settings)
         except ProviderError as exc:
             oom = "cuda_oom" in str(exc)
-            point.update(status="cuda_oom" if oom else "provider_error", error=str(exc)[:2000])
+            point.update(status="cuda_oom" if oom else "provider_error", error=str(exc)[:2000],
+                         **{k: v for k, v in (getattr(exc, "extra", None) or {}).items()
+                            if k in ("prompt_tokens", "seconds_until_oom", "peak_allocated_bytes",
+                                     "peak_reserved_bytes")})
             _gpu_free_bytes(config.model.device)  # release cached blocks after a failure
             if oom and stop_on_oom:
                 stopped = True

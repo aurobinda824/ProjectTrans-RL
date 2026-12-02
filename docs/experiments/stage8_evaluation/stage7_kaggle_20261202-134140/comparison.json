@@ -1,0 +1,266 @@
+{
+  "conditions": {
+    "manifest": {
+      "inputs": {
+        "cases": {
+          "cases": 22,
+          "description": "Hidden differential cases for examples/tiny_geometry (Stage 8). Kept outside the translated source tree and never included in prompts or training data. Expected behaviour is produced by running the original Python code; nothing here states expected values.",
+          "project": "tiny_geometry",
+          "schema_version": "1",
+          "sha256": "2d6f3ca439085f135396a1d6f39b0230a49f70cf439a56c46935b58a1a779e49"
+        },
+        "cpp": {
+          "file_count": 9,
+          "rejected": [],
+          "root_name": "workspace",
+          "tree_sha256": "f448cdadcf0a0b824f41158eeefd7280d0e421eaacf3ca9eec4560c66350ec2d"
+        },
+        "python": {
+          "file_count": 5,
+          "rejected": [],
+          "root_name": "tiny_geometry",
+          "tree_sha256": "b5fa23de9d393be58f99bdfb011025b8940f4226b9a2bb3501785ba4c1fc4cf3"
+        }
+      },
+      "label": "B",
+      "metrics": {
+        "build": {
+          "compile_success": false,
+          "diagnostic_categories": {
+            "compile_error": 74,
+            "missing_std_include": 14
+          },
+          "errors": 88,
+          "headers_self_contained": 0,
+          "link_success": null,
+          "sources_compiled": 0,
+          "status": "compile_failed",
+          "warnings": 0
+        },
+        "completeness": {
+          "declared": 32,
+          "declared_unsupported_constructs": 12,
+          "defined": 0,
+          "defined_rate": 0.0,
+          "expected_symbols": 32,
+          "implemented_rate": 1.0,
+          "implemented_symbols": 32,
+          "missing": 0,
+          "not_expected_special_methods": 1,
+          "untranslated_modules": 0
+        },
+        "note": "Four separate metric groups; no combined score. Compilation alone says nothing about behaviour.",
+        "runtime": {
+          "comparable": 0,
+          "crashes": 0,
+          "differential_cases": 22,
+          "exception_mismatches": 0,
+          "failed": 0,
+          "failure_rate": null,
+          "harness_build_errors": 0,
+          "not_run": 17,
+          "original_test_suite": {
+            "execution": "not_run",
+            "status": "no_tests_found",
+            "tests": 0
+          },
+          "output_limit": 0,
+          "output_mismatches": 0,
+          "pass_rate": null,
+          "passed": 0,
+          "program": null,
+          "reference_errors": 0,
+          "timeouts": 0,
+          "unsupported": 5
+        },
+        "structural": {
+          "expected_files": 8,
+          "expected_files_present": 8,
+          "headers": 4,
+          "interfaces_present_rate": 1.0,
+          "missing_files": 0,
+          "sources": 4
+        }
+      },
+      "report": "manifest/report.md",
+      "status": "evaluated"
+    },
+    "project_context": {
+      "inputs": {
+        "cases": {
+          "cases": 22,
+          "description": "Hidden differential cases for examples/tiny_geometry (Stage 8). Kept outside the translated source tree and never included in prompts or training data. Expected behaviour is produced by running the original Python code; nothing here states expected values.",
+          "project": "tiny_geometry",
+          "schema_version": "1",
+          "sha256": "2d6f3ca439085f135396a1d6f39b0230a49f70cf439a56c46935b58a1a779e49"
+        },
+        "cpp": {
+          "file_count": 9,
+          "rejected": [],
+          "root_name": "workspace",
+          "tree_sha256": "a424d57881a884518dc0f24875f49546f3f1c20fd17ffbcf8f36cc654a384261"
+        },
+        "python": {
+          "file_count": 5,
+          "rejected": [],
+          "root_name": "tiny_geometry",
+          "tree_sha256": "b5fa23de9d393be58f99bdfb011025b8940f4226b9a2bb3501785ba4c1fc4cf3"
+        }
+      },
+      "label": "C",
+      "metrics": {
+        "build": {
+          "compile_success": false,
+          "diagnostic_categories": {
+            "compile_error": 76,
+            "missing_std_include": 25,
+            "warning": 4
+          },
+          "errors": 101,
+          "headers_self_contained": 0,
+          "link_success": null,
+          "sources_compiled": 0,
+          "status": "compile_failed",
+          "warnings": 4
+        },
+        "completeness": {
+          "declared": 32,
+          "declared_unsupported_constructs": 14,
+          "defined": 0,
+          "defined_rate": 0.0,
+          "expected_symbols": 32,
+          "implemented_rate": 1.0,
+          "implemented_symbols": 32,
+          "missing": 0,
+          "not_expected_special_methods": 1,
+          "untranslated_modules": 0
+        },
+        "note": "Four separate metric groups; no combined score. Compilation alone says nothing about behaviour.",
+        "runtime": {
+          "comparable": 0,
+          "crashes": 0,
+          "differential_cases": 22,
+          "exception_mismatches": 0,
+          "failed": 0,
+          "failure_rate": null,
+          "harness_build_errors": 0,
+          "not_run": 17,
+          "original_test_suite": {
+            "execution": "not_run",
+            "status": "no_tests_found",
+            "tests": 0
+          },
+          "output_limit": 0,
+          "output_mismatches": 0,
+          "pass_rate": null,
+          "passed": 0,
+          "program": null,
+          "reference_errors": 0,
+          "timeouts": 0,
+          "unsupported": 5
+        },
+        "structural": {
+          "expected_files": 8,
+          "expected_files_present": 8,
+          "headers": 4,
+          "interfaces_present_rate": 1.0,
+          "missing_files": 0,
+          "sources": 4
+        }
+      },
+      "report": "project_context/report.md",
+      "status": "evaluated"
+    },
+    "source_only": {
+      "inputs": {
+        "cases": {
+          "cases": 22,
+          "description": "Hidden differential cases for examples/tiny_geometry (Stage 8). Kept outside the translated source tree and never included in prompts or training data. Expected behaviour is produced by running the original Python code; nothing here states expected values.",
+          "project": "tiny_geometry",
+          "schema_version": "1",
+          "sha256": "2d6f3ca439085f135396a1d6f39b0230a49f70cf439a56c46935b58a1a779e49"
+        },
+        "cpp": {
+          "file_count": 9,
+          "rejected": [],
+          "root_name": "workspace",
+          "tree_sha256": "e147b7f0c376efb039380b8f099804fb850ebfdb727c09dd06050dcf90eb3528"
+        },
+        "python": {
+          "file_count": 5,
+          "rejected": [],
+          "root_name": "tiny_geometry",
+          "tree_sha256": "b5fa23de9d393be58f99bdfb011025b8940f4226b9a2bb3501785ba4c1fc4cf3"
+        }
+      },
+      "label": "A",
+      "metrics": {
+        "build": {
+          "compile_success": false,
+          "diagnostic_categories": {
+            "compile_error": 86,
+            "missing_std_include": 11,
+            "warning": 1
+          },
+          "errors": 97,
+          "headers_self_contained": 0,
+          "link_success": null,
+          "sources_compiled": 0,
+          "status": "compile_failed",
+          "warnings": 1
+        },
+        "completeness": {
+          "declared": 32,
+          "declared_unsupported_constructs": 19,
+          "defined": 0,
+          "defined_rate": 0.0,
+          "expected_symbols": 32,
+          "implemented_rate": 1.0,
+          "implemented_symbols": 32,
+          "missing": 0,
+          "not_expected_special_methods": 1,
+          "untranslated_modules": 0
+        },
+        "note": "Four separate metric groups; no combined score. Compilation alone says nothing about behaviour.",
+        "runtime": {
+          "comparable": 0,
+          "crashes": 0,
+          "differential_cases": 22,
+          "exception_mismatches": 0,
+          "failed": 0,
+          "failure_rate": null,
+          "harness_build_errors": 0,
+          "not_run": 17,
+          "original_test_suite": {
+            "execution": "not_run",
+            "status": "no_tests_found",
+            "tests": 0
+          },
+          "output_limit": 0,
+          "output_mismatches": 0,
+          "pass_rate": null,
+          "passed": 0,
+          "program": null,
+          "reference_errors": 0,
+          "timeouts": 0,
+          "unsupported": 5
+        },
+        "structural": {
+          "expected_files": 8,
+          "expected_files_present": 8,
+          "headers": 4,
+          "interfaces_present_rate": 1.0,
+          "missing_files": 0,
+          "sources": 4
+        }
+      },
+      "report": "source_only/report.md",
+      "status": "evaluated"
+    }
+  },
+  "evaluator_version": "stage8-evaluator-1",
+  "kind": "projecttrans_rl.translation_evaluation_comparison",
+  "label": "stage7 kaggle 20261202-134140",
+  "stage7_input": "baseline",
+  "started_utc": "2026-12-02T15:25:16+00:00"
+}

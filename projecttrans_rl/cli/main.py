@@ -16,16 +16,24 @@ Commands:
     projecttrans translate <manifest-dir> --repo <repo> --out DIR [--condition C ...]
                          [--provider dry-run|qwen] [--module M ...] [--max-tokens N]
                          [--config FILE] [--label TEXT]                       (Stage 7)
+    projecttrans evaluate <python-repo> <cpp-project> --out DIR [--cases FILE]
+                         [--sandbox auto|docker|podman|bubblewrap|disabled] [--format text|json]
+                         [--config FILE] [--label TEXT]                       (Stage 8)
+    projecttrans evaluate-run <stage7-baseline-dir> <python-repo> --out DIR [--cases FILE]
+                         [--sandbox ...] [--config FILE] [--label TEXT]       (Stage 8)
     projecttrans show-config [--config FILE]
     projecttrans version
 
 Exit codes: 0 success, 1 completed but truncated (limits hit),
-2 usage/configuration/root error. Syntax errors in analyzed files are
+2 usage/configuration/root error, 3 evaluation refused (no verified
+sandbox or no supported compiler; nothing was built or run). Syntax errors in analyzed files are
 findings, not CLI failures.
 
 The CLI is a thin layer: it parses arguments, calls package functions and
 formats output. Only ``translate --provider qwen`` loads a model (CUDA GPU);
 every other command, including the default ``translate`` dry run, does not.
+``evaluate`` never loads a model; it builds and runs code only inside a
+verified sandbox.
 """
 
 from __future__ import annotations
@@ -158,6 +166,26 @@ def _build_parser() -> argparse.ArgumentParser:
     tr.add_argument("--max-tokens", type=int, default=None, help="Override context.max_tokens (<= experimental max).")
     tr.add_argument("--config", type=Path, default=None, help="TOML config file.")
     tr.add_argument("--label", default="", help="Free-text run label stored in metadata.")
+
+    sandbox_choices = ("auto", "docker", "podman", "bubblewrap", "disabled")
+    ev = sub.add_parser("evaluate", help="Sandboxed build, run and differential evaluation of a translated project.")
+    ev.add_argument("python_repo", type=Path, help="Original Python repository (behavioural reference).")
+    ev.add_argument("cpp_project", type=Path, help="Translated C++ project directory (e.g. a Stage 7 workspace).")
+    ev.add_argument("--out", type=Path, required=True, help="New/empty output directory.")
+    ev.add_argument("--cases", type=Path, default=None, help="Differential case file (JSON, kept outside prompts).")
+    ev.add_argument("--sandbox", choices=sandbox_choices, default=None, help="Override evaluator.sandbox.")
+    ev.add_argument("--format", choices=("text", "json"), default="text", help="Summary format on stdout.")
+    ev.add_argument("--config", type=Path, default=None, help="TOML config file.")
+    ev.add_argument("--label", default="", help="Free-text label stored in the report.")
+
+    er = sub.add_parser("evaluate-run", help="Evaluate every condition of a saved Stage 7 baseline run.")
+    er.add_argument("run_dir", type=Path, help="Stage 7 comparison directory (contains <condition>/workspace).")
+    er.add_argument("python_repo", type=Path, help="Original Python repository.")
+    er.add_argument("--out", type=Path, required=True, help="New/empty output directory.")
+    er.add_argument("--cases", type=Path, default=None, help="Differential case file.")
+    er.add_argument("--sandbox", choices=sandbox_choices, default=None, help="Override evaluator.sandbox.")
+    er.add_argument("--config", type=Path, default=None, help="TOML config file.")
+    er.add_argument("--label", default="", help="Free-text label stored in the reports.")
 
     show = sub.add_parser("show-config", help="Print the effective configuration as JSON.")
     show.add_argument("--config", type=Path, default=None, help="TOML config file.")
@@ -419,6 +447,53 @@ def _emit(text: str, output: Path | None, stdout: TextIO) -> None:
         output.write_text(text, encoding="utf-8")
 
 
+EXIT_REFUSED = 3
+
+
+def _evaluate(cfg: ProjectConfig, args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
+    from ..analyzer.manifest import ManifestError
+    from ..analyzer.scanner import ScanError as _ScanError
+    from ..evaluator.evaluate import evaluate_translation
+    from ..experiments.translation_evaluation import evaluate_translation_conditions
+
+    if args.sandbox is not None:
+        try:
+            cfg = dataclasses.replace(cfg, evaluator=dataclasses.replace(cfg.evaluator, sandbox=args.sandbox))
+        except ConfigError as exc:
+            err.write(f"projecttrans: config error: {exc}\n")
+            return EXIT_USAGE
+    if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
+        err.write(f"projecttrans: output directory {args.out} is not empty\n")
+        return EXIT_USAGE
+    try:
+        if args.command == "evaluate":
+            report = evaluate_translation(args.python_repo, args.cpp_project, args.out, cfg, cases_path=args.cases,
+                                          label=args.label)
+            if args.format == "json":
+                out.write(json.dumps({"status": report["status"], "metrics": report["metrics"],
+                                      "report": str(args.out / "report.json")}, indent=2, sort_keys=True) + "\n")
+            else:
+                out.write((args.out / "report.md").read_text(encoding="utf-8"))
+            statuses = [report["status"]]
+        else:
+            comp = evaluate_translation_conditions(args.run_dir, args.python_repo, args.out, cfg,
+                                                   cases_path=args.cases, label=args.label,
+                                                   progress=lambda m: err.write(m + "\n"))
+            out.write((args.out / "report.md").read_text(encoding="utf-8"))
+            statuses = [c["status"] for c in comp["conditions"].values()]
+            if not statuses:
+                err.write(f"projecttrans: no <condition>/workspace directories under {args.run_dir}\n")
+                return EXIT_USAGE
+    except (ValueError, FileExistsError, OSError, ManifestError, _ScanError) as exc:
+        err.write(f"projecttrans: {exc}\n")
+        return EXIT_USAGE
+    if any(s in ("sandbox_unavailable", "toolchain_unavailable") for s in statuses):
+        err.write("projecttrans: evaluation refused: " + ", ".join(statuses) + " (nothing was built or run; see "
+                  "docs/SECURITY_AND_REPRODUCIBILITY.md)\n")
+        return EXIT_REFUSED
+    return EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None, stdout: TextIO | None = None, stderr: TextIO | None = None) -> int:
     out = stdout or sys.stdout
     err = stderr or sys.stderr
@@ -601,6 +676,9 @@ def main(argv: Sequence[str] | None = None, stdout: TextIO | None = None, stderr
 
     if args.command == "translate":
         return _translate(cfg, args, out, err)
+
+    if args.command in ("evaluate", "evaluate-run"):
+        return _evaluate(cfg, args, out, err)
 
     parser.error(f"unknown command {args.command!r}")
     return EXIT_USAGE  # pragma: no cover

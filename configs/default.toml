@@ -93,3 +93,32 @@ header_extension = ".hpp"
 source_extension = ".cpp"
 translate_empty_modules = false
 save_prompts = true
+
+[evaluator]
+# Stage 8. Generated C++ and the original Python project run only inside a
+# verified sandbox; "disabled" (or no verified backend) => sandbox_unavailable.
+sandbox = "auto"              # auto | docker | podman | bubblewrap | disabled
+container_image = "gcc:13"    # docker/podman only; must also provide python3
+compiler = "g++"
+min_gcc_major = 13
+cxx_standard = "c++17"
+warning_flags = ["-Wall", "-Wextra", "-pedantic"]
+extra_flags = ["-O0"]         # -w / -Wno-* are rejected: warnings are never suppressed
+build_mode = "auto"           # auto | library | executable
+python_executable = "python3"
+compile_timeout_seconds = 120.0
+run_timeout_seconds = 10.0
+compile_memory_mb = 2048
+run_memory_mb = 512
+compile_max_processes = 32
+run_max_processes = 16
+max_output_bytes = 262144     # per stream per command; exceeding it kills the command
+max_written_file_mb = 256
+tmpfs_mb = 256
+max_input_files = 5000
+max_input_file_bytes = 4194304
+max_input_total_bytes = 134217728
+float_rel_tol = 1e-9
+float_abs_tol = 1e-12
+int_float_equivalent = true
+exception_match = "mapped"    # mapped | any

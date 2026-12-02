@@ -900,6 +900,225 @@ One opt-in test exercises the real chat template (`PROJECTTRANS_RUN_TOKENIZER_TE
 - Oversized modules end as `context_budget_exceeded`. The Stage 6 partition plan isn't wired into the runner.
 - `tiny_geometry` is one tiny, self-authored project. It supports pipeline validation, not statistical claims.
 
+## Stage 8 — C++17 compilation and execution evaluator (implemented)
+
+The evaluator assesses a saved translated C++ project against its original Python project. It never loads a
+model and is independent of the translation provider. Entry points:
+- `evaluator.evaluate.evaluate_translation(python_repo, cpp_project, out_dir, config, cases_path=..., sandbox=...)`
+- `experiments.translation_evaluation.evaluate_translation_conditions(...)`, which evaluates every condition of a
+  Stage 7 run
+- CLI: `projecttrans evaluate` and `projecttrans evaluate-run`
+
+### Components (`projecttrans_rl/evaluator/`)
+
+| module | responsibility |
+|---|---|
+| `sandbox.py` | `Sandbox` protocol; `BubblewrapSandbox`, `ContainerSandbox` (docker/podman), `DisabledSandbox`; live verification probe; `select_sandbox`; output caps and timeouts |
+| `project.py` | symlink-safe discovery with limits, read-only staging, structure check against `MIGRATION_MAP.json` |
+| `toolchain.py` | GCC detection *inside* the sandbox (`-dumpfullversion`, `--version`, `-dumpmachine`), minimum major version, flags |
+| `compiler.py` | per-file compilation, header self-containment, link check (stub `main` in library mode), `libproject.a`, `nm` symbols, diagnostics classification |
+| `test_discovery.py` | static discovery of pytest/unittest tests, fixtures, data, declared commands and requirements (nothing imported or executed) |
+| `differential.py` | JSON case language, C++ harness generation, comparison rules, case execution |
+| `py_reference_runner.py` | stdlib-only interpreter for the case language; runs the original Python project inside the sandbox |
+| `completeness.py` | expected Python symbols (analyzer) vs C++ symbols (`nm` definitions, header declarations) |
+| `evaluate.py` | orchestration, versioned `report.json` (schema `1`, evaluator `stage8-evaluator-1`), `report.md`, `deterministic_view` |
+
+### Toolchain and build
+
+- **Compiler:** GCC only. `evaluator.min_gcc_major = 13`.
+- **Flags:** `-std=c++17 -Wall -Wextra -pedantic -O0 -fno-diagnostics-color -fmessage-length=0
+  -fdiagnostics-plain-output`. `-w`, `-Wno-*` and `-std=` overrides are rejected by the config, so warnings are
+  never suppressed.
+- **Translation units:** each source file is compiled separately, so one broken file doesn't hide the others'
+  diagnostics. Each header is also compiled alone (`-fsyntax-only`). This self-containment check is reported
+  but doesn't change the build status.
+- **Link check:** runs only when every unit compiled.
+  - `executable` mode (the project defines `main`, detected with `nm`) links a program and runs it in the
+    sandbox.
+  - `library` mode links all objects with a stub `main`, so undefined references and duplicate definitions
+    anywhere in the project surface.
+  - `evaluator.build_mode` can force either mode.
+- **Diagnostic categories:** `compile_error`, `missing_header`, `missing_std_include` (GCC's note names the
+  standard header), `warning`, `undefined_reference`, `multiple_definition`, `linker_error`. Each records file,
+  line, column, the `-W` option and the symbol. Logs are kept per step.
+- **Generated sources are never modified.** The build reads a read-only staged copy.
+
+### Differential testing
+
+- **Case file:** `evaluation/<project>/cases.json`, schema `1`. It is kept outside the translated source tree, so
+  it never reaches prompts. A case has `setup` bindings, one `expr`, optional `observe` expressions (observable
+  state afterwards), `compare_stdout`, and an optional `unsupported` reason.
+- **Expression forms:** literals, list, var, ref, call, method, attr, binop (`+ - * / == != < <= > >=`), len,
+  list_of, index.
+- **Expected behaviour** is produced by running the original Python code in the sandbox (`python3 -I -B`, the
+  stdlib-only runner). It is never written by hand.
+- **C++ side:** one generated harness per case links against `libproject.a`. Names follow the Stage 7 layout
+  (namespace and include path from `MIGRATION_MAP.json`). The harness serializes the value or the caught
+  exception type as JSON on a single result line that carries a per-run nonce.
+- **Rejected as `unsupported`** rather than guessed: `None` arguments, empty lists, `//` and `%` (negative-operand
+  semantics differ), dunder methods and attributes. Spec-marked cases are also `unsupported` (polymorphic
+  containers, generators, properties, `__repr__`).
+- **Comparison:**
+  - floats with `math.isclose` (`float_rel_tol = 1e-9`, `float_abs_tol = 1e-12`), NaN equals NaN, and a C++
+    32-bit `float` is noted;
+  - Python `int` vs C++ floating point compared numerically when `int_float_equivalent` (noted);
+  - `bool` vs `int` is a type mismatch; lists are compared element-wise;
+  - exceptions through `EXCEPTION_MAP` (e.g. `ValueError` → `std::invalid_argument`, `std::domain_error`, ...),
+    or any exception with `exception_match = "any"`;
+  - stdout only on request (C++ captures `std::cout` only); objects are `unsupported_result`.
+- **Statuses:** `pass`, `fail` (value/float/type/length/exception/stdout mismatch, missing or unexpected
+  exception), `cpp_build_error` (the harness does not compile or link against the translated interface),
+  `cpp_crash`, `cpp_timeout`, `cpp_output_limit`, `cpp_error`, `unsupported`, `reference_error`, `not_run`.
+- **Rates:** `pass_rate = pass / comparable`, where comparable cases are those that ran plus harness build errors.
+  `unsupported`, `reference_error` and `not_run` are excluded and never counted as passed.
+- **Original test suites:** discovered statically and reported as `not_run`. Running them would need the
+  project's dependencies, which are never installed automatically.
+
+#### Python/C++ semantic differences (documented, not hidden)
+
+| difference | handling |
+|---|---|
+| integer division / modulo of negatives | `//` and `%` cases are `unsupported` |
+| `/` on two ints (Python true division) | a case author must use floats; ints are emitted as C++ ints |
+| dynamic typing | the C++ static type of the result is what is compared; `int` vs `float` allowed only numerically |
+| `None` vs null | `None` arguments are unsupported; a `nullptr`/empty `optional` result compares equal to `None` |
+| exceptions | type mapping table; messages are recorded but not compared |
+| mutable containers / object identity | only values are compared; identity is not observable |
+| dict ordering | dicts have no case-language form yet (unsupported) |
+| floating point | tolerances; C++ `float` vs Python double is flagged |
+| string encoding | compared as UTF-8 strings; the harness escapes control characters |
+
+### Metrics (four separate groups; no combined score)
+
+- **Structural:** expected files present (from `MIGRATION_MAP.json`), headers, sources, interface presence rate.
+- **Build:** status, compile success, sources compiled, link success, errors, warnings, diagnostic categories,
+  self-contained headers.
+- **Runtime:** differential totals by status, pass and failure rates, crashes, timeouts, exception and output
+  mismatches, program run (executable mode), original test-suite status.
+- **Completeness:**
+  - expected symbols from the analyzer: public functions, classes, methods, module variables and class
+    attributes; `__init__` becomes a constructor and arithmetic/comparison dunders become operators;
+  - each is `defined` (`nm`, ABI tags stripped), `declared` (header text only; weaker evidence) or `missing`;
+  - untranslated modules, and unsupported constructs as declared by the model (self-report).
+
+### Results: Stage 7 A/B/C outputs
+
+See `docs/experiments/stage8_evaluation/stage7_kaggle_20261202-134140/`. **No condition produced a compiling
+file:** 0 of 4 sources compiled in A, B and C (97, 88 and 101 errors). So no differential case could run (17
+`not_run` per condition, 5 `unsupported`), and no runtime comparison between conditions is possible yet. The
+recurring causes:
+- missing standard includes (`<string>`, `<vector>`, `<stdexcept>`);
+- `Vec2` used without its namespace in other modules' namespaces;
+- a `Vec&` typo in `vector.cpp` in all three conditions;
+- definitions that don't match their declarations;
+- `__init__` headers that redefine or forward-declare classes inconsistently.
+
+The hand-written reference translation (`tests/fixtures/stage8/tiny_geometry_cpp_reference/`) builds cleanly
+and passes 17/17 supported cases, so the failures are in the generated code, not in the evaluator.
+
+### Tests
+
+- `tests/test_evaluator_sandbox.py`: real isolation and limit enforcement, verification against leaky sandboxes,
+  missing runtimes, mount and environment validation.
+- `tests/test_evaluator_unit.py`: config, toolchain, diagnostics, `nm` parsing, build orchestration with a
+  scripted sandbox, discovery and path safety, test discovery, harness generation, comparison rules, summaries,
+  case validation, refusal without a sandbox.
+- `tests/test_evaluator_integration.py`: real GCC in the real sandbox. Covers:
+  - the known-good fixture passes, and evaluation is deterministic;
+  - deliberately broken variants are caught: behaviour bug, 32-bit floats, missing header, missing definition
+    (link error), interface mismatch, crash and infinite loop;
+  - executable projects are built and run;
+  - Stage 7 outputs are left unmodified;
+  - CLI JSON output and exit code 3.
+- Sandbox-dependent tests are skipped with the reason when bubblewrap/GCC (or Docker) is unavailable.
+
+### Known limitations
+
+- **Docker/Podman backend not tested here.** The local daemon is not accessible; GCC 13 is therefore not
+  exercised. Locally the bubblewrap backend uses the host GCC 16.2.1, and the report records the exact
+  compiler.
+- **Same-process harness (resolved in Stage 8.1):** each case now runs in its own sandboxed process with a
+  validated file protocol. The driver's values remain untrusted because it shares its process with the
+  translated code.
+- **Case language is deliberately small:** no dicts, keyword arguments, polymorphic containers or generators.
+  Such cases are `unsupported`, so `stats.py` of tiny_geometry is not behaviourally covered.
+- **No coverage of the original suites:** they are discovered, not executed, and tiny_geometry has none.
+- **Completeness `declared` is textual (resolved in Stage 8.1):** states now come from compiler probes and `nm`.
+- **One tiny project, one generation per condition:** no statistical claims.
+
+## Stage 8.1 — Evaluator security hardening and correctness validation
+
+This hardens Stage 8 without changing its scope. There is no RL, reward or training code. Details are in
+`docs/SECURITY_AND_REPRODUCIBILITY.md` §8.
+
+- **Seccomp:**
+  - `evaluator/seccomp.py` (policy `pt-seccomp-1`) builds a libseccomp-generated BPF allowlist with
+    default `EPERM`.
+  - `clone` is allowed only without `CLONE_NEW*` flags; `clone3` returns `ENOSYS`; only native x86_64 is
+    allowed.
+  - Bubblewrap installs the filter (`--seccomp`) and runs with `--disable-userns`.
+  - The allowlist was derived from the real workloads with `scripts/seccomp_profile.py` (log-only filter plus
+    the kernel audit log).
+  - If the filter can't be built, or the probe doesn't see `Seccomp: 2` / `NoNewPrivs: 1`, the result is
+    `sandbox_unavailable`.
+- **Differential isolation:** one sandboxed process per case for both the C++ driver and the Python reference,
+  using a file protocol (`pt-diff-1`):
+  - request is read-only; response is one JSON line in the child's private scratch directory;
+  - the trusted parent reads it with `O_NOFOLLOW`, regular files only, size-capped, validates schema, protocol,
+    case id, nonce and driver case id, and compares;
+  - new status `cpp_protocol_error`, separate from crashes, timeouts and output limits.
+  - All files the evaluator reads back from sandbox-writable directories go through `read_untrusted_text`.
+- **Completeness states:** `linked`, `compiled`, `declared`, `unresolved`, `uncertain` and `missing`, from
+  compiler evidence gathered in the sandbox:
+  - a declaration probe (`-fsyntax-only` name lookup / complete type);
+  - an address/link probe (`auto volatile p = &::ns::f;` linked against `libproject.a`, which also covers
+    inline functions);
+  - `nm -C` definitions, with linkage (external/weak/internal), overload counts, lambdas excluded and ABI tags
+    stripped;
+  - the project link result.
+
+  Header text alone yields at most `uncertain`. `implemented` means linked or compiled, plus declared data
+  members. Regression tests cover overloads (`compiled`, overloaded), a header-defined inline function
+  (`linked`), declared-only and `static` definitions (`unresolved`), a template (`uncertain`), a comment-only
+  mention (`uncertain`) and a missing function (`missing`).
+- **Report schema 2 (evaluator `stage8.1-evaluator-2`):**
+  - six separate metric groups: `structural`, `compilation`, `linking`, `runtime` (case processes, crashes,
+    timeouts, protocol errors, driver build errors, program run, original suite), `behavioural_equivalence`
+    (differential) and `completeness`;
+  - `integrity`: Python and C++ tree hashes, cases hash and case ids, evaluator commit, timestamp, compiler,
+    sandbox backend, seccomp policy and BPF hash, model id, condition;
+  - `translation`: model id, requested/resolved revision, tokenizer and revisions, chat-template hash,
+    condition, prompt and generation settings, context budget, translation commit, read from the Stage 7
+    `metadata.json` next to the workspace.
+- **Kaggle probe:** a CUDA out-of-memory error now records the peak allocated/reserved memory and prompt
+  tokens at failure. Targets are never reduced (`exceeds_context_window` and `not_run_after_oom` are explicit
+  statuses).
+
+### Stage 8.1 results
+
+- **A/B/C re-evaluated** into `docs/experiments/stage8_evaluation/stage7_kaggle_20261202-134140_evaluator-8.1/`;
+  the Stage 8.0 record is kept.
+  - Build results are unchanged: 0 of 4 sources compile in every condition.
+  - Completeness is now 0/32 implemented and 32 `uncertain` in every condition. Stage 8.0 reported 32/32
+    "declared" from header text.
+- **Reference translation:** 25 linked and 7 declared data members (all implemented); 17/17 supported cases
+  pass.
+
+### Stage 8.1 toolchain and platform validation
+
+| item | validated? |
+|---|---|
+| GCC 16.2.1 (host), C++17 flags, header self-compilation, multiple TUs, library link check, executable link and run | yes, in the seccomp-filtered bubblewrap sandbox |
+| GCC 13 / 14 / 15 | **not validated**: not installed here (the distribution has no `gcc13` package); the toolchain matrix test skips with the reason |
+| Docker / Podman backend | **not validated**: Docker daemon not accessible to the user; Podman not installed; test skipped |
+| Python 3.11.18 / 3.12.16 / 3.14.10 | full suite on each: 458 passed, 10 skipped |
+
+Skips:
+- Docker unavailable (1);
+- `g++-13`/`-14`/`-15` not installed (3);
+- the opt-in real-tokenizer tests (5; `PROJECTTRANS_RUN_TOKENIZER_TESTS=1`, network or cache needed);
+- one interpreter-specific PEP 695 test (1; it only applies on 3.12+, or on older parsers).
+
 ## Not implemented
 
-Stages 8–13: evaluator/sandbox, dataset, rewards, QLoRA, GRPO, final evaluation. No training code exists.
+Stages 9–13: dataset, rewards, QLoRA, GRPO, final evaluation. No training code exists.

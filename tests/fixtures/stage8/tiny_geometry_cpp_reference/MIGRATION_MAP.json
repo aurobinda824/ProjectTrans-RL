@@ -1,0 +1,95 @@
+{
+ "schema_version": "1",
+ "kind": "projecttrans_rl.migration_map",
+ "note": "hand-written test fixture",
+ "modules": [
+  {
+   "module_id": "file:geometry/vector.py",
+   "source_path": "geometry/vector.py",
+   "status": "written",
+   "files": [
+    {
+     "path": "include/geometry/vector.hpp"
+    },
+    {
+     "path": "src/geometry/vector.cpp"
+    }
+   ],
+   "target": {
+    "module_name": "geometry.vector",
+    "namespace": "geometry::vector",
+    "include_path": "geometry/vector.hpp",
+    "header_path": "include/geometry/vector.hpp",
+    "source_file_path": "src/geometry/vector.cpp"
+   },
+   "public_symbols": [],
+   "unsupported_features": []
+  },
+  {
+   "module_id": "file:geometry/shapes.py",
+   "source_path": "geometry/shapes.py",
+   "status": "written",
+   "files": [
+    {
+     "path": "include/geometry/shapes.hpp"
+    },
+    {
+     "path": "src/geometry/shapes.cpp"
+    }
+   ],
+   "target": {
+    "module_name": "geometry.shapes",
+    "namespace": "geometry::shapes",
+    "include_path": "geometry/shapes.hpp",
+    "header_path": "include/geometry/shapes.hpp",
+    "source_file_path": "src/geometry/shapes.cpp"
+   },
+   "public_symbols": [],
+   "unsupported_features": []
+  },
+  {
+   "module_id": "file:geometry/stats.py",
+   "source_path": "geometry/stats.py",
+   "status": "written",
+   "files": [
+    {
+     "path": "include/geometry/stats.hpp"
+    },
+    {
+     "path": "src/geometry/stats.cpp"
+    }
+   ],
+   "target": {
+    "module_name": "geometry.stats",
+    "namespace": "geometry::stats",
+    "include_path": "geometry/stats.hpp",
+    "header_path": "include/geometry/stats.hpp",
+    "source_file_path": "src/geometry/stats.cpp"
+   },
+   "public_symbols": [],
+   "unsupported_features": []
+  },
+  {
+   "module_id": "file:geometry/__init__.py",
+   "source_path": "geometry/__init__.py",
+   "status": "written",
+   "files": [
+    {
+     "path": "include/geometry/__init__.hpp"
+    },
+    {
+     "path": "src/geometry/__init__.cpp"
+    }
+   ],
+   "target": {
+    "module_name": "geometry",
+    "namespace": "geometry",
+    "include_path": "geometry/__init__.hpp",
+    "header_path": "include/geometry/__init__.hpp",
+    "source_file_path": "src/geometry/__init__.cpp"
+   },
+   "public_symbols": [],
+   "unsupported_features": []
+  }
+ ]
+}

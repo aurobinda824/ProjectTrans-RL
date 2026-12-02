@@ -33,7 +33,8 @@ equivalence. Every result must be supported by reproducible tests.
 | 5 — Project manifest and token-budgeted context builder | Implemented |
 | 6 — Exact Qwen3 token budgeting, budget experiment, partition analysis | Implemented |
 | 7 — Baseline translation: provider interface, prompts A/B/C, validated output, workspace | Implemented; first Qwen3-8B Kaggle run done (short context, format validity only); **8K/16K/32K feasibility probe pending** |
-| 8–13 — Evaluator, dataset, rewards, QLoRA, GRPO, report | **Not implemented** |
+| 8 / 8.1 — Sandboxed C++17 build, execution and differential evaluator; seccomp hardening, process-isolated cases, compiler-evidence completeness | Implemented (bubblewrap + seccomp verified locally; Docker/Podman and GCC 13 not validated); Stage 7 A/B/C outputs: **0/4 files compile in every condition** |
+| 9–13 — Dataset, rewards, QLoRA, GRPO, report | **Not implemented** |
 
 Details and known limitations: [`docs/IMPLEMENTATION_NOTES.md`](docs/IMPLEMENTATION_NOTES.md).
 
@@ -90,6 +91,19 @@ Real generation (`--provider qwen`) loads Qwen3-8B in 4-bit on GPU 0. Use
 `notebooks/03_translation_baseline.ipynb` on Kaggle or Colab (it loads `configs/kaggle_t4.toml`, which uses
 the exact Qwen3 tokenizer, and can run the 8K/16K/32K long-context feasibility probe). Outputs are validated before writing, but they
 are **not compiled or tested** until Stage 8.
+
+### Evaluation (Stage 8)
+
+Generated C++ is compiled and run only inside a verified sandbox (bubblewrap with a seccomp allowlist locally,
+or Docker/rootless Podman). Without one, the evaluator refuses (`sandbox_unavailable`, exit code 3). See
+[`docs/SECURITY_AND_REPRODUCIBILITY.md`](docs/SECURITY_AND_REPRODUCIBILITY.md) §8.
+
+``` bash
+projecttrans evaluate examples/tiny_geometry tests/fixtures/stage8/tiny_geometry_cpp_reference \
+    --out /tmp/ev_ref --cases evaluation/tiny_geometry/cases.json      # known-good reference: 17/17 pass
+projecttrans evaluate-run docs/experiments/stage7_translation_baseline/kaggle_20261202-134140/run/baseline \
+    examples/tiny_geometry --out /tmp/ev_abc --cases evaluation/tiny_geometry/cases.json
+```
 
 `projecttrans scan` exit codes: `0` ok, `1` scan truncated by limits,
 `2` invalid root/config.

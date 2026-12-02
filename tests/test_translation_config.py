@@ -138,6 +138,8 @@ def test_importing_package_does_not_import_ml_stack():
         import sys
         import projecttrans_rl.cli.main, projecttrans_rl.environment.runner
         import projecttrans_rl.translator.hf_qwen, projecttrans_rl.experiments.translation_baseline
+        import projecttrans_rl.evaluator.evaluate, projecttrans_rl.experiments.translation_evaluation
+        import projecttrans_rl.experiments.context_feasibility
         bad = [m for m in ("torch", "transformers", "bitsandbytes", "accelerate") if m in sys.modules]
         print(bad)
     """)

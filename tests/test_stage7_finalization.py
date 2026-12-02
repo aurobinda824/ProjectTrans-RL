@@ -116,7 +116,9 @@ class FakeGPUProvider:
         n = self.counter.count_chat(messages, enable_thinking=False)
         self.calls.append((n, settings))
         if self.oom_at is not None and n >= self.oom_at:
-            raise ProviderError(f"cuda_oom during generation (prompt {n} tokens): out of memory")
+            err = ProviderError(f"cuda_oom during generation (prompt {n} tokens): out of memory")
+            err.extra = {"prompt_tokens": n, "peak_allocated_bytes": 14 * 2**30, "peak_reserved_bytes": 15 * 2**30}
+            raise err
         return GenerationResult("summary", "length", n, settings.max_new_tokens, 2.0,
                                 {"prefill_seconds": 1.5, "decode_seconds": 0.5, "peak_allocated_bytes": n * 1000,
                                  "peak_reserved_bytes": n * 1200, "decode_tokens_per_second": 126.0})
@@ -148,6 +150,9 @@ def test_feasibility_stops_after_oom_and_respects_window(tmp_path):
     res = run_context_feasibility(FakeGPUProvider(oom_at=15000), ProjectConfig(), tmp_path / "f",
                                   targets=(8000, 16000, 32000), max_new_tokens=8)
     assert [pt["status"] for pt in res["points"]] == ["ok", "cuda_oom", "not_run_after_oom"]
+    oom = res["points"][1]
+    assert oom["peak_reserved_bytes"] == 15 * 2**30 and abs(oom["prompt_tokens"] - 16000) <= 8
+    assert oom["target_prompt_tokens"] == 16000  # never silently reduced
     res = run_context_feasibility(FakeGPUProvider(), ProjectConfig(), tmp_path / "g", targets=(40960,),
                                   max_new_tokens=8)
     assert res["points"][0]["status"] == "exceeds_context_window"
