@@ -61,8 +61,8 @@ zero results above come from the generated code, not from the evaluator.
 
 ## `stage7_kaggle_20261202-134140_evaluator-8.1/`: same inputs, hardened evaluator (Stage 8.1)
 
-- **Evaluator:** `stage8.1-evaluator-2` (report schema 2) at git `49132d2+dirty` (uncommitted Stage 8/8.1 tree
-  on `stage-8-evaluator`).
+- **Evaluator:** `stage8.1-evaluator-2` (report schema 2) at git `c61a156` (clean; run from a `git worktree`
+  checkout of that commit on `stage-8-evaluator`).
 - **Sandbox:** bubblewrap with the seccomp policy `pt-seccomp-1` (BPF SHA-256 recorded per report), GCC 16.2.1,
   Python 3.14.10 reference.
 - Each report now records the translation provenance from the Stage 7 `metadata.json` (Qwen/Qwen3-8B,

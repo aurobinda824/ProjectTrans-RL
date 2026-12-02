@@ -1,0 +1,449 @@
+{
+  "conditions": {
+    "manifest": {
+      "integrity": {
+        "case_ids": [
+          "vector.add",
+          "vector.sub",
+          "vector.scale",
+          "vector.dot",
+          "vector.cross",
+          "vector.norm",
+          "vector.norm_irrational",
+          "vector.origin",
+          "vector.repr",
+          "shapes.rectangle_area",
+          "shapes.rectangle_perimeter",
+          "shapes.rectangle_describe",
+          "shapes.rectangle_offset_centroid",
+          "shapes.rectangle_invalid",
+          "shapes.triangle_area",
+          "shapes.triangle_perimeter",
+          "shapes.triangle_centroid",
+          "shapes.polygon_too_few_vertices",
+          "shapes.polygon_vertex_count",
+          "stats.total_area",
+          "stats.largest_empty",
+          "stats.offsets"
+        ],
+        "cases_sha256": "2d6f3ca439085f135396a1d6f39b0230a49f70cf439a56c46935b58a1a779e49",
+        "compiler": "g++ (GCC) 16.2.1 20260810",
+        "condition": "manifest",
+        "cpp_tree_sha256": "f448cdadcf0a0b824f41158eeefd7280d0e421eaacf3ca9eec4560c66350ec2d",
+        "evaluated_utc": "2026-12-02T16:22:37+00:00",
+        "evaluator_git_commit": "c61a156e67620fdfd92755337d77756f13644675",
+        "model_id": "Qwen/Qwen3-8B",
+        "python_tree_sha256": "b5fa23de9d393be58f99bdfb011025b8940f4226b9a2bb3501785ba4c1fc4cf3",
+        "sandbox_backend": "bubblewrap",
+        "seccomp_bpf_sha256": "1273635ccab63f9a3348a56c79e0d85dc5afc3c50e38be68b19d650252f903a9",
+        "seccomp_policy": "pt-seccomp-1"
+      },
+      "label": "B",
+      "metrics": {
+        "behavioural_equivalence": {
+          "comparable": 0,
+          "differential_cases": 22,
+          "exception_mismatches": 0,
+          "failed": 0,
+          "failure_rate": null,
+          "not_run": 17,
+          "pass_rate": null,
+          "passed": 0,
+          "reference_errors": 0,
+          "unsupported": 5,
+          "value_mismatches": 0
+        },
+        "compilation": {
+          "compile_success": false,
+          "diagnostic_categories": {
+            "compile_error": 74,
+            "missing_std_include": 14
+          },
+          "errors": 88,
+          "headers_self_contained": 0,
+          "sources_compiled": 0,
+          "status": "failed",
+          "warnings": 0
+        },
+        "completeness": {
+          "compiled": 0,
+          "compiler_probes_run": true,
+          "declared": 0,
+          "declared_unsupported_constructs": 12,
+          "expected_symbols": 32,
+          "implemented_rate": 0.0,
+          "implemented_symbols": 0,
+          "linked": 0,
+          "missing": 0,
+          "not_expected_special_methods": 1,
+          "uncertain": 32,
+          "unresolved": 0,
+          "untranslated_modules": 0
+        },
+        "linking": {
+          "link_success": null,
+          "mode": "library",
+          "multiple_definitions": 0,
+          "other_linker_errors": 0,
+          "status": "not_run",
+          "undefined_references": 0
+        },
+        "note": "Six separate metric groups; no combined score. Compilation alone says nothing about behaviour.",
+        "runtime": {
+          "case_processes_run": 0,
+          "crashes": 0,
+          "driver_build_errors": 0,
+          "original_test_suite": {
+            "execution": "not_run",
+            "status": "no_tests_found",
+            "tests": 0
+          },
+          "output_limit": 0,
+          "program": null,
+          "protocol_errors": 0,
+          "timeouts": 0
+        },
+        "structural": {
+          "expected_files": 8,
+          "expected_files_present": 8,
+          "headers": 4,
+          "missing_files": 0,
+          "sources": 4
+        }
+      },
+      "report": "manifest/report.md",
+      "status": "evaluated",
+      "translation": {
+        "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "condition": "manifest",
+        "condition_label": "B",
+        "config_fingerprint": "0f8e1310b2b6ecfcfedd84698698b646614323d226370a04824028ff433cacc7",
+        "context_max_tokens": 16000,
+        "context_tokenizer_config": "approximate",
+        "dry_run": false,
+        "generation": {
+          "do_sample": false,
+          "enable_thinking": false,
+          "max_new_tokens": 4096,
+          "seed": 0,
+          "temperature": 0.0,
+          "top_k": 0,
+          "top_p": 1.0
+        },
+        "manifest_sha256": "0e3778babfe48c656a8b90c618c282f09ff6df241493b14530d6724d2d386967",
+        "model_id": "Qwen/Qwen3-8B",
+        "model_requested_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "model_resolved_revision": null,
+        "output_schema_version": "1",
+        "prompt_version": "translate-module-v1",
+        "provider": "hf:Qwen/Qwen3-8B@b968826d9c46",
+        "run_label": "kaggle-20261202-134140",
+        "source": "stage7 metadata.json",
+        "started_utc": "2026-12-02T13:51:25+00:00",
+        "tokenizer": "hf:Qwen/Qwen3-8B@b968826d9c46",
+        "tokenizer_requested_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "tokenizer_resolved_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "translation_git_commit": "13b930211d6d7d6fc4d595474a19626fc0ce7229"
+      }
+    },
+    "project_context": {
+      "integrity": {
+        "case_ids": [
+          "vector.add",
+          "vector.sub",
+          "vector.scale",
+          "vector.dot",
+          "vector.cross",
+          "vector.norm",
+          "vector.norm_irrational",
+          "vector.origin",
+          "vector.repr",
+          "shapes.rectangle_area",
+          "shapes.rectangle_perimeter",
+          "shapes.rectangle_describe",
+          "shapes.rectangle_offset_centroid",
+          "shapes.rectangle_invalid",
+          "shapes.triangle_area",
+          "shapes.triangle_perimeter",
+          "shapes.triangle_centroid",
+          "shapes.polygon_too_few_vertices",
+          "shapes.polygon_vertex_count",
+          "stats.total_area",
+          "stats.largest_empty",
+          "stats.offsets"
+        ],
+        "cases_sha256": "2d6f3ca439085f135396a1d6f39b0230a49f70cf439a56c46935b58a1a779e49",
+        "compiler": "g++ (GCC) 16.2.1 20260810",
+        "condition": "project_context",
+        "cpp_tree_sha256": "a424d57881a884518dc0f24875f49546f3f1c20fd17ffbcf8f36cc654a384261",
+        "evaluated_utc": "2026-12-02T16:22:41+00:00",
+        "evaluator_git_commit": "c61a156e67620fdfd92755337d77756f13644675",
+        "model_id": "Qwen/Qwen3-8B",
+        "python_tree_sha256": "b5fa23de9d393be58f99bdfb011025b8940f4226b9a2bb3501785ba4c1fc4cf3",
+        "sandbox_backend": "bubblewrap",
+        "seccomp_bpf_sha256": "1273635ccab63f9a3348a56c79e0d85dc5afc3c50e38be68b19d650252f903a9",
+        "seccomp_policy": "pt-seccomp-1"
+      },
+      "label": "C",
+      "metrics": {
+        "behavioural_equivalence": {
+          "comparable": 0,
+          "differential_cases": 22,
+          "exception_mismatches": 0,
+          "failed": 0,
+          "failure_rate": null,
+          "not_run": 17,
+          "pass_rate": null,
+          "passed": 0,
+          "reference_errors": 0,
+          "unsupported": 5,
+          "value_mismatches": 0
+        },
+        "compilation": {
+          "compile_success": false,
+          "diagnostic_categories": {
+            "compile_error": 76,
+            "missing_std_include": 25,
+            "warning": 4
+          },
+          "errors": 101,
+          "headers_self_contained": 0,
+          "sources_compiled": 0,
+          "status": "failed",
+          "warnings": 4
+        },
+        "completeness": {
+          "compiled": 0,
+          "compiler_probes_run": true,
+          "declared": 0,
+          "declared_unsupported_constructs": 14,
+          "expected_symbols": 32,
+          "implemented_rate": 0.0,
+          "implemented_symbols": 0,
+          "linked": 0,
+          "missing": 0,
+          "not_expected_special_methods": 1,
+          "uncertain": 32,
+          "unresolved": 0,
+          "untranslated_modules": 0
+        },
+        "linking": {
+          "link_success": null,
+          "mode": "library",
+          "multiple_definitions": 0,
+          "other_linker_errors": 0,
+          "status": "not_run",
+          "undefined_references": 0
+        },
+        "note": "Six separate metric groups; no combined score. Compilation alone says nothing about behaviour.",
+        "runtime": {
+          "case_processes_run": 0,
+          "crashes": 0,
+          "driver_build_errors": 0,
+          "original_test_suite": {
+            "execution": "not_run",
+            "status": "no_tests_found",
+            "tests": 0
+          },
+          "output_limit": 0,
+          "program": null,
+          "protocol_errors": 0,
+          "timeouts": 0
+        },
+        "structural": {
+          "expected_files": 8,
+          "expected_files_present": 8,
+          "headers": 4,
+          "missing_files": 0,
+          "sources": 4
+        }
+      },
+      "report": "project_context/report.md",
+      "status": "evaluated",
+      "translation": {
+        "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "condition": "project_context",
+        "condition_label": "C",
+        "config_fingerprint": "0f8e1310b2b6ecfcfedd84698698b646614323d226370a04824028ff433cacc7",
+        "context_max_tokens": 16000,
+        "context_tokenizer_config": "approximate",
+        "dry_run": false,
+        "generation": {
+          "do_sample": false,
+          "enable_thinking": false,
+          "max_new_tokens": 4096,
+          "seed": 0,
+          "temperature": 0.0,
+          "top_k": 0,
+          "top_p": 1.0
+        },
+        "manifest_sha256": "0e3778babfe48c656a8b90c618c282f09ff6df241493b14530d6724d2d386967",
+        "model_id": "Qwen/Qwen3-8B",
+        "model_requested_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "model_resolved_revision": null,
+        "output_schema_version": "1",
+        "prompt_version": "translate-module-v1",
+        "provider": "hf:Qwen/Qwen3-8B@b968826d9c46",
+        "run_label": "kaggle-20261202-134140",
+        "source": "stage7 metadata.json",
+        "started_utc": "2026-12-02T13:57:11+00:00",
+        "tokenizer": "hf:Qwen/Qwen3-8B@b968826d9c46",
+        "tokenizer_requested_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "tokenizer_resolved_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "translation_git_commit": "13b930211d6d7d6fc4d595474a19626fc0ce7229"
+      }
+    },
+    "source_only": {
+      "integrity": {
+        "case_ids": [
+          "vector.add",
+          "vector.sub",
+          "vector.scale",
+          "vector.dot",
+          "vector.cross",
+          "vector.norm",
+          "vector.norm_irrational",
+          "vector.origin",
+          "vector.repr",
+          "shapes.rectangle_area",
+          "shapes.rectangle_perimeter",
+          "shapes.rectangle_describe",
+          "shapes.rectangle_offset_centroid",
+          "shapes.rectangle_invalid",
+          "shapes.triangle_area",
+          "shapes.triangle_perimeter",
+          "shapes.triangle_centroid",
+          "shapes.polygon_too_few_vertices",
+          "shapes.polygon_vertex_count",
+          "stats.total_area",
+          "stats.largest_empty",
+          "stats.offsets"
+        ],
+        "cases_sha256": "2d6f3ca439085f135396a1d6f39b0230a49f70cf439a56c46935b58a1a779e49",
+        "compiler": "g++ (GCC) 16.2.1 20260810",
+        "condition": "source_only",
+        "cpp_tree_sha256": "e147b7f0c376efb039380b8f099804fb850ebfdb727c09dd06050dcf90eb3528",
+        "evaluated_utc": "2026-12-02T16:22:32+00:00",
+        "evaluator_git_commit": "c61a156e67620fdfd92755337d77756f13644675",
+        "model_id": "Qwen/Qwen3-8B",
+        "python_tree_sha256": "b5fa23de9d393be58f99bdfb011025b8940f4226b9a2bb3501785ba4c1fc4cf3",
+        "sandbox_backend": "bubblewrap",
+        "seccomp_bpf_sha256": "1273635ccab63f9a3348a56c79e0d85dc5afc3c50e38be68b19d650252f903a9",
+        "seccomp_policy": "pt-seccomp-1"
+      },
+      "label": "A",
+      "metrics": {
+        "behavioural_equivalence": {
+          "comparable": 0,
+          "differential_cases": 22,
+          "exception_mismatches": 0,
+          "failed": 0,
+          "failure_rate": null,
+          "not_run": 17,
+          "pass_rate": null,
+          "passed": 0,
+          "reference_errors": 0,
+          "unsupported": 5,
+          "value_mismatches": 0
+        },
+        "compilation": {
+          "compile_success": false,
+          "diagnostic_categories": {
+            "compile_error": 86,
+            "missing_std_include": 11,
+            "warning": 1
+          },
+          "errors": 97,
+          "headers_self_contained": 0,
+          "sources_compiled": 0,
+          "status": "failed",
+          "warnings": 1
+        },
+        "completeness": {
+          "compiled": 0,
+          "compiler_probes_run": true,
+          "declared": 0,
+          "declared_unsupported_constructs": 19,
+          "expected_symbols": 32,
+          "implemented_rate": 0.0,
+          "implemented_symbols": 0,
+          "linked": 0,
+          "missing": 0,
+          "not_expected_special_methods": 1,
+          "uncertain": 32,
+          "unresolved": 0,
+          "untranslated_modules": 0
+        },
+        "linking": {
+          "link_success": null,
+          "mode": "library",
+          "multiple_definitions": 0,
+          "other_linker_errors": 0,
+          "status": "not_run",
+          "undefined_references": 0
+        },
+        "note": "Six separate metric groups; no combined score. Compilation alone says nothing about behaviour.",
+        "runtime": {
+          "case_processes_run": 0,
+          "crashes": 0,
+          "driver_build_errors": 0,
+          "original_test_suite": {
+            "execution": "not_run",
+            "status": "no_tests_found",
+            "tests": 0
+          },
+          "output_limit": 0,
+          "program": null,
+          "protocol_errors": 0,
+          "timeouts": 0
+        },
+        "structural": {
+          "expected_files": 8,
+          "expected_files_present": 8,
+          "headers": 4,
+          "missing_files": 0,
+          "sources": 4
+        }
+      },
+      "report": "source_only/report.md",
+      "status": "evaluated",
+      "translation": {
+        "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "condition": "source_only",
+        "condition_label": "A",
+        "config_fingerprint": "0f8e1310b2b6ecfcfedd84698698b646614323d226370a04824028ff433cacc7",
+        "context_max_tokens": 16000,
+        "context_tokenizer_config": "approximate",
+        "dry_run": false,
+        "generation": {
+          "do_sample": false,
+          "enable_thinking": false,
+          "max_new_tokens": 4096,
+          "seed": 0,
+          "temperature": 0.0,
+          "top_k": 0,
+          "top_p": 1.0
+        },
+        "manifest_sha256": "0e3778babfe48c656a8b90c618c282f09ff6df241493b14530d6724d2d386967",
+        "model_id": "Qwen/Qwen3-8B",
+        "model_requested_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "model_resolved_revision": null,
+        "output_schema_version": "1",
+        "prompt_version": "translate-module-v1",
+        "provider": "hf:Qwen/Qwen3-8B@b968826d9c46",
+        "run_label": "kaggle-20261202-134140",
+        "source": "stage7 metadata.json",
+        "started_utc": "2026-12-02T13:45:00+00:00",
+        "tokenizer": "hf:Qwen/Qwen3-8B@b968826d9c46",
+        "tokenizer_requested_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "tokenizer_resolved_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "translation_git_commit": "13b930211d6d7d6fc4d595474a19626fc0ce7229"
+      }
+    }
+  },
+  "evaluator_version": "stage8.1-evaluator-2",
+  "kind": "projecttrans_rl.translation_evaluation_comparison",
+  "label": "stage7 kaggle 20261202-134140 / evaluator 8.1",
+  "stage7_input": "baseline",
+  "started_utc": "2026-12-02T16:22:42+00:00"
+}
