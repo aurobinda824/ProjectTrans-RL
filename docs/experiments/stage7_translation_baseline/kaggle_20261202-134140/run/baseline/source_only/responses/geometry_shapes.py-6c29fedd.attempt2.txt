@@ -1,0 +1,140 @@
+=== METADATA ===
+{
+    "schema_version": "1",
+    "action": "TRANSLATE_MODULE",
+    "module_id": "file:geometry/shapes.py",
+    "public_symbols": [
+        {"python": "Shape", "cpp": "geometry::shapes::Shape"},
+        {"python": "Polygon", "cpp": "geometry::shapes::Polygon"},
+        {"python": "Rectangle", "cpp": "geometry::shapes::Rectangle"},
+        {"python": "Vec2", "cpp": "geometry::shapes::Vec2"},
+        {"python": "ORIGIN", "cpp": "geometry::shapes::ORIGIN"}
+    ],
+    "dependencies_used": ["file:geometry/vector.py"],
+    "unsupported_features": [
+        {"construct": "abstract base class", "reason": "C++17 supports abstract classes with virtual functions", "python_lines": ""},
+        {"construct": "property", "reason": "C++17 does not have properties, using getter and setter functions instead", "python_lines": ""},
+        {"construct": "cross product", "reason": "C++17 does not have a built-in cross product operator for vectors", "python_lines": ""},
+        {"construct": "list[Vec2]", "reason": "C++17 does not have type hints for lists", "python_lines": ""},
+        {"construct": "f-strings", "reason": "C++17 does not have formatted string literals", "python_lines": ""},
+        {"construct": "dynamic typing", "reason": "C++17 is statically typed", "python_lines": ""}
+    ],
+    "assumptions": [
+        "The Vec2 class from the vector module has a cross method and a norm method",
+        "The Vec2 class from the vector module has a scale method",
+        "The Vec2 class from the vector module has an origin constant"
+    ],
+    "confidence": "medium"
+}
+=== HEADER ===
+#pragma once
+
+#include <vector>
+#include <cmath>
+#include "geometry/vector.hpp"
+
+namespace geometry {
+    namespace shapes {
+        class Shape {
+        public:
+            virtual ~Shape() = default;
+            virtual float area() const = 0;
+            virtual float perimeter() const = 0;
+            std::string describe() const;
+        protected:
+            std::string name;
+        };
+
+        class Polygon : public Shape {
+        public:
+            Polygon(const std::vector<Vec2>& vertices);
+            std::vector<Vec2> vertices() const;
+            float area() const override;
+            float perimeter() const override;
+            Vec2 centroid() const;
+        private:
+            std::vector<Vec2> _vertices;
+        };
+
+        class Rectangle : public Polygon {
+        public:
+            Rectangle(float width, float height, const Vec2& origin = ORIGIN);
+            float area() const override;
+        private:
+            float width;
+            float height;
+        };
+    }
+}
+=== SOURCE ===
+#include "geometry/shapes.hpp"
+#include <cmath>
+#include <string>
+#include <vector>
+#include <numeric>
+
+namespace geometry {
+    namespace shapes {
+        std::string Shape::describe() const {
+            return std::string(name) + ": area=" + std::to_string(area()) + " perimeter=" + std::to_string(perimeter());
+        }
+
+        Polygon::Polygon(const std::vector<Vec2>& vertices) : _vertices(vertices) {
+            if (_vertices.size() < 3) {
+                throw std::invalid_argument("a polygon needs at least 3 vertices");
+            }
+        }
+
+        std::vector<Vec2> Polygon::vertices() const {
+            return _vertices;
+        }
+
+        float Polygon::area() const {
+            float twice = 0.0f;
+            size_t n = _vertices.size();
+            for (size_t i = 0; i < n; ++i) {
+                const Vec2& v1 = _vertices[i];
+                const Vec2& v2 = _vertices[(i + 1) % n];
+                twice += v1.cross(v2);
+            }
+            return std::abs(twice) / 2.0f;
+        }
+
+        float Polygon::perimeter() const {
+            float total = 0.0f;
+            size_t n = _vertices.size();
+            for (size_t i = 0; i < n; ++i) {
+                const Vec2& v1 = _vertices[i];
+                const Vec2& v2 = _vertices[(i + 1) % n];
+                total += (v2 - v1).norm();
+            }
+            return total;
+        }
+
+        Vec2 Polygon::centroid() const {
+            Vec2 total = ORIGIN;
+            for (const Vec2& v : _vertices) {
+                total += v;
+            }
+            return total.scale(1.0f / static_cast<float>(_vertices.size()));
+        }
+
+        Rectangle::Rectangle(float width, float height, const Vec2& origin) : width(width), height(height) {
+            if (width <= 0.0f || height <= 0.0f) {
+                throw std::invalid_argument("width and height must be positive");
+            }
+            std::vector<Vec2> vertices = {
+                origin,
+                origin + Vec2(width, 0.0f),
+                origin + Vec2(width, height),
+                origin + Vec2(0.0f, height)
+            };
+            Polygon::Polygon(vertices);
+        }
+
+        float Rectangle::area() const {
+            return width * height;
+        }
+    }
+}
+=== END ===

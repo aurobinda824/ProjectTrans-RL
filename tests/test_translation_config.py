@@ -168,3 +168,15 @@ def test_cli_translate_refuses_nonempty_output(tmp_path):
 def test_translation_config_defaults():
     t = TranslationConfig()
     assert (t.condition, t.max_attempts, t.include_dir, t.source_dir) == ("project_context", 2, "include", "src")
+
+
+# -- Phase 1 (Stage 7 finalization): effective tokenizer is unambiguous -----
+
+
+def test_kaggle_config_uses_exact_qwen_tokenizer():
+    root = Path(__file__).resolve().parents[1]
+    kaggle = load_config(root / "configs" / "kaggle_t4.toml")
+    assert kaggle.context.tokenizer == "qwen"
+    assert kaggle == dataclasses.replace(ProjectConfig(), context=dataclasses.replace(ProjectConfig().context,
+                                                                                    tokenizer="qwen"))
+    assert load_config(root / "configs" / "default.toml").context.tokenizer == "approximate"

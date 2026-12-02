@@ -1,0 +1,112 @@
+=== METADATA ===
+{
+  "schema_version": "1",
+  "action": "TRANSLATE_MODULE",
+  "module_id": "file:geometry/__init__.py",
+  "public_symbols": [
+    {"python": "Polygon", "cpp": "geometry::Polygon"},
+    {"python": "Rectangle", "cpp": "geometry::Rectangle"},
+    {"python": "Shape", "cpp": "geometry::Shape"},
+    {"python": "Vec2", "cpp": "geometry::Vec2"},
+    {"python": "largest", "cpp": "geometry::largest"},
+    {"python": "total_area", "cpp": "geometry::total_area"}
+  ],
+  "dependencies_used": ["file:geometry/shapes.py", "file:geometry/stats.py", "file:geometry/vector.py"],
+  "unsupported_features": [
+    {"construct": "from .shapes import ...", "reason": "Relative imports cannot be directly translated to C++ include paths", "python_lines": "2-4"},
+    {"construct": "__all__", "reason": "Python __all__ is not directly supported in C++", "python_lines": "6"}
+  ],
+  "assumptions": [
+    "The shapes, stats, and vector modules are already translated to C++ and available in the include path",
+    "The public API of the module is defined by the __all__ list"
+  ],
+  "confidence": "medium"
+}
+=== HEADER ===
+#pragma once
+
+namespace geometry {
+
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const = 0;
+    virtual Vec2 center() const = 0;
+};
+
+class Polygon : public Shape {
+public:
+    virtual ~Polygon() = default;
+    virtual int vertex_count() const = 0;
+};
+
+class Rectangle : public Polygon {
+public:
+    virtual ~Rectangle() = default;
+    virtual double width() const = 0;
+    virtual double height() const = 0;
+};
+
+class Vec2 {
+public:
+    double x, y;
+    Vec2(double x = 0.0, double y = 0.0);
+};
+
+double total_area(const std::vector<Shape*>& shapes);
+Shape* largest(const std::vector<Shape*>& shapes);
+
+} // namespace geometry
+=== SOURCE ===
+#include "geometry/__init__.hpp"
+#include <vector>
+#include <algorithm>
+#include <memory>
+
+namespace geometry {
+
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const = 0;
+    virtual Vec2 center() const = 0;
+};
+
+class Polygon : public Shape {
+public:
+    virtual ~Polygon() = default;
+    virtual int vertex_count() const = 0;
+};
+
+class Rectangle : public Polygon {
+public:
+    virtual ~Rectangle() = default;
+    virtual double width() const = 0;
+    virtual double height() const = 0;
+};
+
+class Vec2 {
+public:
+    double x, y;
+    Vec::Vec2(double x = 0.0, double y = 0.0) : x(x), y(y) {}
+};
+
+double total_area(const std::vector<Shape*>& shapes) {
+    double max_area = 0.0;
+    for (const auto& shape : shapes) {
+        max_area = std::max(max_area, shape->area());
+    }
+    return max_area;
+}
+
+Shape* largest(const std::vector<Shape*>& shapes) {
+    if (shapes.empty()) return nullptr;
+    auto compare = [](const Shape* a, const Shape* b) {
+        return a->area() < b->area();
+    };
+    auto max_iter = std::max_element(shapes.begin(), shapes.end(), compare);
+    return *max_iter;
+}
+
+} // namespace geometry
+=== END ===

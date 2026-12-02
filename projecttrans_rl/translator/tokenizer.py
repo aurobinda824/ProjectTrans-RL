@@ -96,6 +96,9 @@ class HFTokenCounter:
     def encode(self, text: str) -> list[int]:
         return list(self._tok(text, add_special_tokens=False)["input_ids"])
 
+    def decode(self, ids: list[int]) -> str:
+        return self._tok.decode(list(ids), skip_special_tokens=False)
+
     def render_chat(self, messages: list[dict[str, str]], *, enable_thinking: bool) -> str:
         """The exact prompt text the model sees (chat template applied, with
         the generation prompt). ``enable_thinking`` is passed to the Qwen3

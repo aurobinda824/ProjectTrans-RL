@@ -300,3 +300,70 @@ def test_analyze_to_manifest_pipeline(tmp_path):
     assert sorted(m.path for m in store.modules) == sorted(ORDER)
     with pytest.raises(Exception):
         analyze_to_manifest(EXAMPLE, tmp_path / "m")  # refuses to overwrite by default
+
+
+# -- Phase 1: the recorded tokenizer configuration matches the counter used --
+
+
+class FakeQwenCounter:
+    """Exact-looking counter with Hugging Face metadata (no transformers)."""
+
+    exact = True
+    name = "hf:Qwen/Qwen3-8B@b968826d9c46"
+
+    def __init__(self, revision="b968826d9c46dd6066d109eabc6255188de91218", model_id="Qwen/Qwen3-8B"):
+        self.revision, self.model_id = revision, model_id
+
+    def count(self, text):
+        return len(text.split())
+
+    def count_chat(self, messages, *, enable_thinking):
+        return sum(self.count(m["content"]) for m in messages) + 5
+
+    def metadata(self):
+        return {"kind": "huggingface", "exact": True, "model_id": self.model_id, "name": self.name,
+                "requested_revision": self.revision, "resolved_revision": self.revision,
+                "chat_template_sha256": "abc"}
+
+
+def qwen_cfg():
+    cfg = ProjectConfig()
+    return dataclasses.replace(cfg, context=dataclasses.replace(cfg.context, tokenizer="qwen"))
+
+
+def test_exact_counter_with_approximate_config_is_refused(example, tmp_path):
+    with pytest.raises(ValueError, match="set context.tokenizer = 'qwen'"):
+        run(example, tmp_path, MockProvider([echo_valid]), counter=FakeQwenCounter())
+
+
+@pytest.mark.parametrize("counter, match", [
+    (WORDS, "exact"),
+    (FakeQwenCounter(model_id="Qwen/Qwen3-4B"), "model_id"),
+    (FakeQwenCounter(revision="0" * 40), "revision"),
+])
+def test_qwen_config_requires_the_pinned_exact_tokenizer(example, tmp_path, counter, match):
+    with pytest.raises(ValueError, match=match):
+        run(example, tmp_path, MockProvider([echo_valid]), cfg=qwen_cfg(), counter=counter)
+
+
+def test_effective_tokenizers_are_recorded(example, tmp_path):
+    counter = FakeQwenCounter()
+    r = run(example, tmp_path, MockProvider([echo_valid]), cfg=qwen_cfg(), counter=counter,
+            modules=["geometry/vector.py"])
+    tok = r.metadata["tokenizers"]
+    assert tok["configured_context_tokenizer"] == "qwen" == r.metadata["config"]["context"]["tokenizer"]
+    assert tok["context_budget"] == {"counter": counter.name, "kind": "huggingface", "exact": True}
+    assert tok["prompt_count"]["kind"] == "mock" and tok["prompt_count"]["exact"] is False
+    assert r.records[0].context["exact"] is True
+
+    p = PromptCountingProvider(counter)
+    tok = run(example, tmp_path / "dry", p, cfg=qwen_cfg(), counter=counter, dry_run=True,
+              modules=["geometry/vector.py"]).metadata["tokenizers"]
+    assert tok["prompt_count"]["exact"] is True and tok["prompt_count"]["chat_template_sha256"] == "abc"
+
+
+def test_failed_attempt_error_codes_are_summarized(example, tmp_path):
+    bad = lambda m, i: "no format at all"  # noqa: E731
+    r = run(example, tmp_path, MockProvider([bad, echo_valid]), modules=["geometry/vector.py"])
+    assert r.summary["error_codes"] == {} and r.summary["valid_after_retry"] == 1
+    assert sum(r.summary["attempt_error_codes"].values()) == 1

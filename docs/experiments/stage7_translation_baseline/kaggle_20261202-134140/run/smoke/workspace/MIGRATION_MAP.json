@@ -1,0 +1,82 @@
+{
+  "kind": "projecttrans_rl.migration_map",
+  "modules": [
+    {
+      "files": [
+        {
+          "bytes": 468,
+          "path": "include/geometry/vector.hpp",
+          "sha256": "06fc94db1bb7f1770d2467ba024ce2299b6d4bb56e0f992a45b6e977ffd1d4be"
+        },
+        {
+          "bytes": 854,
+          "path": "src/geometry/vector.cpp",
+          "sha256": "a64d9971180d2da13e2be054b181181b4aae4f8cce4ab3fff124a602e27df03a"
+        }
+      ],
+      "module_id": "file:geometry/vector.py",
+      "public_symbols": [
+        {
+          "cpp": "geometry::vector::Vec2",
+          "python": "Vec2"
+        },
+        {
+          "cpp": "geometry::vector::ORIGIN",
+          "python": "ORIGIN"
+        }
+      ],
+      "source_path": "geometry/vector.py",
+      "status": "written",
+      "target": {
+        "header_path": "include/geometry/vector.hpp",
+        "include_path": "geometry/vector.hpp",
+        "module_id": "file:geometry/vector.py",
+        "module_name": "geometry.vector",
+        "namespace": "geometry::vector",
+        "source_file_path": "src/geometry/vector.cpp",
+        "source_path": "geometry/vector.py"
+      },
+      "unsupported_features": [
+        {
+          "construct": "dataclass with frozen=True",
+          "python_lines": "5-12",
+          "reason": "C++17 does not support frozen dataclasses directly, requires manual implementation of immutability"
+        },
+        {
+          "construct": "type hints with forward references",
+          "python_lines": "6-12",
+          "reason": "C++17 does not support type hints with forward references directly, requires manual implementation"
+        }
+      ]
+    },
+    {
+      "files": [],
+      "module_id": "file:geometry/shapes.py",
+      "public_symbols": [],
+      "source_path": "geometry/shapes.py",
+      "status": "skipped",
+      "target": null,
+      "unsupported_features": []
+    },
+    {
+      "files": [],
+      "module_id": "file:geometry/stats.py",
+      "public_symbols": [],
+      "source_path": "geometry/stats.py",
+      "status": "skipped",
+      "target": null,
+      "unsupported_features": []
+    },
+    {
+      "files": [],
+      "module_id": "file:geometry/__init__.py",
+      "public_symbols": [],
+      "source_path": "geometry/__init__.py",
+      "status": "skipped",
+      "target": null,
+      "unsupported_features": []
+    }
+  ],
+  "note": "Generated files are untrusted, unverified model output (not compiled or tested at Stage 7).",
+  "schema_version": "1"
+}

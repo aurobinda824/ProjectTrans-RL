@@ -137,12 +137,13 @@ def write_comparison(comparison: dict[str, Any], out_dir: str | os.PathLike[str]
                   "not translation quality.", ""]
     lines += ["**Validity only.** Nothing was compiled or tested at Stage 7 (evaluator is Stage 8). "
               "'valid output' means the response passed format/schema validation and was written.", ""]
-    lines.append("| condition | " + " | ".join(h for _, h in _COLUMNS) + " | statuses | errors |")
-    lines.append("|---|" + "---:|" * len(_COLUMNS) + "---|---|")
+    lines.append("| condition | " + " | ".join(h for _, h in _COLUMNS) + " | statuses | final errors | errors in failed attempts |")
+    lines.append("|---|" + "---:|" * len(_COLUMNS) + "---|---|---|")
     for cond, data in comparison["conditions"].items():
         s = data["summary"]
         lines.append(f"| {data['label']} `{cond}` | " + " | ".join(_fmt(s.get(k)) for k, _ in _COLUMNS)
-                     + f" | {_fmt(s['status_counts'])} | {_fmt(s['error_codes'] or None)} |")
+                     + f" | {_fmt(s['status_counts'])} | {_fmt(s['error_codes'] or None)}"
+                     + f" | {_fmt(s.get('attempt_error_codes') or None)} |")
     lines += ["", "## Per module", "", "| module | " + " | ".join(comparison["conditions"]) + " |",
               "|---|" + "---|" * len(comparison["conditions"])]
     for row in comparison["per_module"]:

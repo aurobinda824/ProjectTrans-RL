@@ -1,0 +1,147 @@
+=== METADATA ===
+{
+  "schema_version": "1",
+  "action": "TRANSLATE_MODULE",
+  "module_id": "file:geometry/shapes.py",
+  "public_symbols": [
+    {"python": "Shape", "cpp": "geometry::shapes::Shape"},
+    {"python": "Polygon", "cpp": "geometry::shapes::Polygon"},
+    {"python": "Rectangle", "cpp": "geometry::shapes::Rectangle"},
+    {"python": "ORIGIN", "cpp": "geometry::shapes::ORIGIN"},
+    {"python": "Vec2", "cpp": "geometry::shapes::Vec2"}
+  ],
+  "dependencies_used": ["file:geometry/vector.py"],
+  "unsupported_features": [
+    {"construct": "Abstract base class with @abstractmethod", "reason": "C++17 supports abstract classes with pure virtual functions", "python_lines": ""},
+    {"construct": "Property with @property", "reason": "C++17 does not have property decorators", "python_lines": ""},
+    {"construct": "List of Vec2 with type annotations", "reason": "C++17 requires explicit type declarations", "python_lines": ""},
+    {"construct": "String formatting with f-strings", "reason": "C++17 does not have f-strings", "python_lines": ""},
+    {"construct": "Cross product calculation", "reason": "C++17 requires explicit implementation", "python_lines": ""},
+    {"construct": "Norm calculation", "reason": "C++17 requires explicit implementation", "python_lines": ""},
+    {"construct": "Scale operation", "reason": "C++17 requires explicit implementation", "python_lines": ""}
+  ],
+  "assumptions": [
+    "The Vec2 class from geometry.vector has cross, norm, and scale methods",
+    "The ORIGIN constant from geometry.vector is a Vec2 instance"
+  ],
+  "confidence": "medium"
+}
+=== HEADER ===
+#pragma once
+
+#include "geometry/vector.hpp"
+#include <vector>
+#include <cmath>
+#include <stdexcept>
+#include <string>
+
+namespace geometry {
+namespace shapes {
+
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual float area() const = 0;
+    virtual float perimeter() const = 0;
+    std::string describe() const;
+    static const Vec2 ORIGIN;
+    static constexpr const char* name = "shape";
+};
+
+class Polygon : public Shape {
+public:
+    Polygon(const std::vector<Vec2>& vertices);
+    std::vector<Vec2> vertices() const;
+    float area() const override;
+    float perimeter() const override;
+    Vec2 centroid() const;
+private:
+    std::vector<Vec2> _vertices;
+};
+
+class Rectangle : public Polygon {
+public:
+    Rectangle(float width, float height, const Vec2& origin = ORIGIN);
+    float area() const override;
+private:
+    float width;
+    float height;
+};
+
+} // namespace shapes
+} // namespace geometry
+
+=== SOURCE ===
+#include "geometry/shapes.hpp"
+#include <cmath>
+#include <numeric>
+#include <string>
+#include <vector>
+
+namespace geometry {
+namespace shapes {
+
+const Vec2 Shape::ORIGIN = Vec2{0.0, 0.0};
+
+std::string Shape::describe() const {
+    return std::string(name) + ": area=" + std::to_string(area()) + " perimeter=" + std::to_string(perimeter());
+}
+
+Polygon::Polygon(const std::vector<Vec2>& vertices) : _vertices(vertices) {
+    if (_vertices.size() < 3) {
+        throw std::invalid_argument("a polygon needs at least 3 vertices");
+    }
+}
+
+std::vector<Vec2> Polygon::vertices() const {
+    return _vertices;
+}
+
+float Polygon::area() const {
+    float twice = 0.0f;
+    size_t n = _vertices.size();
+    for (size_t i = 0; i < n; ++i) {
+        const Vec2& v1 = _vertices[i];
+        const Vec2& v2 = _vertices[(i + 1) % n];
+        twice += v1.cross(v2);
+    }
+    return std::abs(twice) / 2.0f;
+}
+
+float Polygon::perimeter() const {
+    float total = 0.0f;
+    size_t n = _vertices.size();
+    for (size_t i = 0; i < n; ++i) {
+        const Vec2& v1 = _vertices[i];
+        const Vec2& v2 = _vertices[(i + 1) % n];
+        total += (v2 - v1).norm();
+    }
+    return total;
+}
+
+Vec2 Polygon::centroid() const {
+    Vec2 total = ORIGIN;
+    for (const auto& v : _vertices) {
+        total += v;
+    }
+    return total.scale(1.0f / _vertices.size());
+}
+
+Rectangle::Rectangle(float width, float height, const Vec2& origin) : width(width), height(height) {
+    if (width <= 0.0f || height <= 0.0f) {
+        throw std::invalid_argument("width and height must be positive");
+    }
+    std::vector<Vec2> vertices = {
+        origin,
+        origin + Vec2{width, 0.0f},
+        origin + Vec2{width, height},
+        origin + Vec2{0.0f, height}
+    };
+    _vertices = vertices;
+}
+
+float Rectangle::area() const {
+    return width * height;
+
+} // namespace shapes
+} // namespace geometry

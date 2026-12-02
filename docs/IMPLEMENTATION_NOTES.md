@@ -743,12 +743,13 @@ the `files_sha256` in the identity detects changed files.
 - Experiment sample: 14 modules from 2 repositories — indicative, not a
   benchmark.
 
-## Stage 7 — Baseline translation (implemented locally; Kaggle run pending)
+## Stage 7 — Baseline translation (implemented; Kaggle short-context run done; long-context probe pending)
 
-The pipeline is built and tested locally with a mock provider and exact-tokenizer dry runs. **The real
-Qwen3-8B baseline has not been run yet.** It needs a CUDA GPU with enough memory, and the local machine
-has a 4 GiB RTX 3050, which is too small for 8B in 4-bit. Run `notebooks/03_translation_baseline.ipynb`
-on Kaggle. No translation-quality results exist yet.
+The pipeline was built and tested locally with a mock provider and exact-tokenizer dry runs. The first real
+Qwen3-8B run (Kaggle, one T4) completed the smoke test and the A/B/C comparison on `tiny_geometry`. It is
+stored unmodified in `docs/experiments/stage7_translation_baseline/kaggle_20261202-134140/`. All 12
+module translations passed format validation; nothing has been compiled or run (Stage 8). Long-context
+(8K/16K/32K) GPU feasibility is measured by a separate probe that still has to be run on Kaggle.
 
 ### Budget policy (decided at Stage 6 review)
 
@@ -839,6 +840,42 @@ See `docs/experiments/stage7_translation_baseline/`.
 - At 32K, the largest prompt was 33033 tokens, so prompt + 4096 = 37129 ≤ 40960.
 - For large modules, output length binds before input length; to be confirmed on Kaggle.
 
+### Finalization after the first Kaggle run
+
+- **Effective tokenizer.** In the first Kaggle run, context budgeting, assembled-prompt counting and
+  chat-template counting all used the exact pinned Qwen3 tokenizer, but the recorded config said
+  `approximate` because the notebook passed `counter=` explicitly. Now:
+  - `configs/kaggle_t4.toml` sets `context.tokenizer = "qwen"`, and notebook 03 loads it.
+  - `translate_project` calls `check_counter_matches_config`. With `"qwen"`, the counter must be the exact
+    Hugging Face tokenizer of `model.model_id` at the pinned revision. With `"approximate"`, an exact model
+    tokenizer is refused.
+  - The `translate` CLI always sets `"qwen"`, because both of its providers load the exact tokenizer.
+  - `metadata.tokenizers` names the counter used for context budgeting and for prompt counting (with the
+    chat-template SHA-256).
+  - `default.toml` keeps `approximate`, labelled as the fallback for machines without Transformers.
+- **Model provenance.** `QwenHFProvider.load` resolves the cache snapshot first
+  (`resolve_model_snapshot`, safetensors only) and loads the weights from that directory with
+  `local_files_only=True`. `metadata.snapshot` (`model_snapshot_identity`) records:
+  - the snapshot commit (the directory name in the Hugging Face cache layout) and whether it equals the
+    pinned revision; a mismatch is an error;
+  - every file's size and cache blob id (the SHA-256 for LFS files), SHA-256s of the JSON files, whether
+    the safetensors index matches the shards, and a snapshot fingerprint;
+  - with `verify_weights=True` (on in the notebook), every shard is re-hashed and compared with its blob id.
+  - `resolved_revision` is `null` unless the snapshot is in the cache layout.
+- **Summary.** `attempt_error_codes` counts parse errors of failed attempts, including attempts that were
+  later recovered by a retry. `error_codes` still counts only final errors.
+- **Timing.** `generate` records `prefill_seconds` (time to the first token), `decode_seconds`, the token
+  rates for both, and `peak_reserved_bytes`.
+- **Long-context probe** (`experiments/context_feasibility.py`, notebook 03 section 8):
+  - Prompts of about 8K/16K/32K tokens are built with the real tokenizer and chat template, the Stage 7
+    system prompt, and a deterministic slice of this package's source (recorded by SHA-256). Prompts land
+    within 8 tokens of the target; this is checked locally with the real tokenizer.
+  - Each point generates exactly 64 greedy tokens (`min_new_tokens`).
+  - Points run in ascending order and stop after the first CUDA out-of-memory error
+    (`not_run_after_oom`). A point beyond the model window is `exceeds_context_window`.
+  - Results go to a new directory (`feasibility.json`, `report.md`) and never overwrite anything.
+  - It measures processing feasibility, not translation quality.
+
 ### Tests
 
 `tests/test_translation_output.py`, `test_workspace.py`, `test_translation_runner.py` and
@@ -849,8 +886,10 @@ One opt-in test exercises the real chat template (`PROJECTTRANS_RUN_TOKENIZER_TE
 
 ### Known limitations
 
-- **No real Qwen3-8B output yet.** T4 memory and latency at 16K/32K are unmeasured. The notebook runs a
-  single-module smoke test first.
+- T4 memory and latency at 16K/32K are not measured yet: run the feasibility probe (below).
+- The original Kaggle run's metadata has two known defects, documented in its README: the recorded
+  `context.tokenizer` says `approximate` although the exact tokenizer was used, and the model's resolved
+  revision is `null`. Both are fixed for later runs.
 - `QwenHFProvider.load` / `generate` are not exercised by local tests (no GPU, no torch). Only their pure
   helpers are.
 - Namespaces mirror module paths (`geometry::vector::Vec2`), which is verbose but deterministic.

@@ -1,0 +1,251 @@
+{
+  "kind": "projecttrans_rl.migration_map",
+  "modules": [
+    {
+      "files": [
+        {
+          "bytes": 475,
+          "path": "include/geometry/vector.hpp",
+          "sha256": "dcf39f78cb8441a270c86d21b408bc508b723a264d828db75891710d88ca4944"
+        },
+        {
+          "bytes": 863,
+          "path": "src/geometry/vector.cpp",
+          "sha256": "3c297c6afe32625485342286b43e222c27118268c2ed5887ab4d45926c055747"
+        }
+      ],
+      "module_id": "file:geometry/vector.py",
+      "public_symbols": [
+        {
+          "cpp": "geometry::vector::Vec2",
+          "python": "Vec2"
+        },
+        {
+          "cpp": "geometry::vector::ORIGIN",
+          "python": "ORIGIN"
+        }
+      ],
+      "source_path": "geometry/vector.py",
+      "status": "written",
+      "target": {
+        "header_path": "include/geometry/vector.hpp",
+        "include_path": "geometry/vector.hpp",
+        "module_id": "file:geometry/vector.py",
+        "module_name": "geometry.vector",
+        "namespace": "geometry::vector",
+        "source_file_path": "src/geometry/vector.cpp",
+        "source_path": "geometry/vector.py"
+      },
+      "unsupported_features": [
+        {
+          "construct": "dataclass with frozen=True",
+          "python_lines": "5-12",
+          "reason": "C++17 does not support frozen dataclasses directly"
+        },
+        {
+          "construct": "type hints with forward references",
+          "python_lines": "6-6",
+          "reason": "C++17 does not support type hints with forward references"
+        },
+        {
+          "construct": "math.hypot",
+          "python_lines": "22-22",
+          "reason": "C++17 does not have a direct equivalent to math.hypot"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "bytes": 823,
+          "path": "include/geometry/shapes.hpp",
+          "sha256": "ce04a8ebceea3061efd136d3914930402b171df08f27ec3c1c6c0a9a725071c0"
+        },
+        {
+          "bytes": 1778,
+          "path": "src/geometry/shapes.cpp",
+          "sha256": "2f26cfb58fd4be42bec352e252aa130d609f8169ce5a471425c901ef4801e859"
+        }
+      ],
+      "module_id": "file:geometry/shapes.py",
+      "public_symbols": [
+        {
+          "cpp": "geometry::shapes::Shape",
+          "python": "Shape"
+        },
+        {
+          "cpp": "geometry::shapes::Polygon",
+          "python": "Polygon"
+        },
+        {
+          "cpp": "geometry::shapes::Rectangle",
+          "python": "Rectangle"
+        },
+        {
+          "cpp": "geometry::shapes::ORIGIN",
+          "python": "ORIGIN"
+        }
+      ],
+      "source_path": "geometry/shapes.py",
+      "status": "written",
+      "target": {
+        "header_path": "include/geometry/shapes.hpp",
+        "include_path": "geometry/shapes.hpp",
+        "module_id": "file:geometry/shapes.py",
+        "module_name": "geometry.shapes",
+        "namespace": "geometry::shapes",
+        "source_file_path": "src/geometry/shapes.cpp",
+        "source_path": "geometry/shapes.py"
+      },
+      "unsupported_features": [
+        {
+          "construct": "Abstract base class with @abstractmethod",
+          "python_lines": "",
+          "reason": "C++17 supports abstract classes with pure virtual functions"
+        },
+        {
+          "construct": "Property with @property",
+          "python_lines": "",
+          "reason": "C++17 does not have property decorators"
+        },
+        {
+          "construct": "List of Vec2 with type annotations",
+          "python_lines": "",
+          "reason": "C++17 requires explicit type declarations"
+        },
+        {
+          "construct": "String formatting with f-strings",
+          "python_lines": "",
+          "reason": "C++17 does not have f-strings"
+        },
+        {
+          "construct": "Cross product calculation",
+          "python_lines": "",
+          "reason": "C++17 requires explicit implementation"
+        },
+        {
+          "construct": "Dynamic import",
+          "python_lines": "",
+          "reason": "Not applicable"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "bytes": 499,
+          "path": "include/geometry/stats.hpp",
+          "sha256": "645108dbf3516ecf47b7849870306e912a324dd7b810e2bb395dc3df20251483"
+        },
+        {
+          "bytes": 1255,
+          "path": "src/geometry/stats.cpp",
+          "sha256": "54a180209a31359f79bcd50a40ab58cf5f222254c83c290f024f3c380f5003fb"
+        }
+      ],
+      "module_id": "file:geometry/stats.py",
+      "public_symbols": [
+        {
+          "cpp": "geometry::stats::total_area",
+          "python": "total_area"
+        },
+        {
+          "cpp": "geometry::stats::largest",
+          "python": "largest"
+        },
+        {
+          "cpp": "geometry::stats::by_area",
+          "python": "by_area"
+        },
+        {
+          "cpp": "geometry::stats::offsets",
+          "python": "offsets"
+        }
+      ],
+      "source_path": "geometry/stats.py",
+      "status": "written",
+      "target": {
+        "header_path": "include/geometry/stats.hpp",
+        "include_path": "geometry/stats.hpp",
+        "module_id": "file:geometry/stats.py",
+        "module_name": "geometry.stats",
+        "namespace": "geometry::stats",
+        "source_file_path": "src/geometry/stats.cpp",
+        "source_path": "geometry/stats.py"
+      },
+      "unsupported_features": [
+        {
+          "construct": "lambda with calls inside it",
+          "python_lines": "29",
+          "reason": "Lambda is not recorded as a function; calls inside it are attributed to the enclosing scope."
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "bytes": 268,
+          "path": "include/geometry/__init__.hpp",
+          "sha256": "7587808287e290c5e177aa7997881436ee7d7e18672e44f3039220b71ecca7d7"
+        },
+        {
+          "bytes": 519,
+          "path": "src/geometry/__init__.cpp",
+          "sha256": "6e50e67629a3b4a8c1ebb752f28166e0fb14dd4be3f11c7f3d3606df0c7f6570"
+        }
+      ],
+      "module_id": "file:geometry/__init__.py",
+      "public_symbols": [
+        {
+          "cpp": "geometry::Polygon",
+          "python": "Polygon"
+        },
+        {
+          "cpp": "geometry::Rectangle",
+          "python": "Rectangle"
+        },
+        {
+          "cpp": "geometry::Shape",
+          "python": "Shape"
+        },
+        {
+          "cpp": "geometry::Vec2",
+          "python": "Vec2"
+        },
+        {
+          "cpp": "geometry::largest",
+          "python": "largest"
+        },
+        {
+          "cpp": "geometry::total_area",
+          "python": "total_area"
+        }
+      ],
+      "source_path": "geometry/__init__.py",
+      "status": "written",
+      "target": {
+        "header_path": "include/geometry/__init__.hpp",
+        "include_path": "geometry/__init__.hpp",
+        "module_id": "file:geometry/__init__.py",
+        "module_name": "geometry",
+        "namespace": "geometry",
+        "source_file_path": "src/geometry/__init__.cpp",
+        "source_path": "geometry/__init__.py"
+      },
+      "unsupported_features": [
+        {
+          "construct": "from .shapes import *",
+          "python_lines": "1-2",
+          "reason": "Relative imports are not directly translatable to C++"
+        },
+        {
+          "construct": "__all__ = [...] ",
+          "python_lines": "4-5",
+          "reason": "Python's __all__ is not directly translatable to C++"
+        }
+      ]
+    }
+  ],
+  "note": "Generated files are untrusted, unverified model output (not compiled or tested at Stage 7).",
+  "schema_version": "1"
+}

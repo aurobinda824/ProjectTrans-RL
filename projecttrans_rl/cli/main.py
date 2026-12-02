@@ -356,6 +356,9 @@ def _translate(cfg: ProjectConfig, args: argparse.Namespace, out: TextIO, err: T
     try:
         if args.max_tokens is not None:
             cfg = dataclasses.replace(cfg, context=dataclasses.replace(cfg.context, max_tokens=args.max_tokens))
+        # translate always counts with the exact pinned Qwen3 tokenizer (both providers load it), so the
+        # recorded configuration must say so.
+        cfg = dataclasses.replace(cfg, context=dataclasses.replace(cfg.context, tokenizer="qwen"))
     except ConfigError as exc:
         err.write(f"projecttrans: config error: {exc}\n")
         return EXIT_USAGE

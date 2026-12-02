@@ -1,0 +1,91 @@
+=== METADATA ===
+{
+    "schema_version": "1",
+    "action": "TRANSLATE_MODULE",
+    "module_id": "file:geometry/vector.py",
+    "public_symbols": [
+        {"python": "Vec2", "cpp": "geometry::vector::Vec2"},
+        {"python": "ORIGIN", "cpp": "geometry::vector::ORIGIN"}
+    ],
+    "dependencies_used": ["stdc++"],
+    "unsupported_features": [
+        {"construct": "dataclass with frozen=True", "reason": "C++17 does not support frozen dataclasses directly, requires manual implementation of immutability", "python_lines": "5-12"},
+        {"construct": "type hints with forward references", "reason": "C++17 does not support type hints with forward references directly, requires manual implementation", "python_lines": "6-12"}
+    ],
+    "assumptions": [
+        "The dataclass is implemented with manual immutability",
+        "The type hints are handled with explicit template parameters"
+    ],
+    "confidence": "medium"
+}
+=== HEADER ===
+#pragma once
+
+namespace geometry {
+namespace vector {
+
+class Vec2 {
+public:
+    float x;
+    float y;
+
+    Vec2(float x, float y);
+
+    Vec2 operator+(const Vec2& other) const;
+    Vec2 operator-(const Vec2& other) const;
+    Vec2 scale(float factor) const;
+    float dot(const Vec2& other) const;
+    float cross(const Vec2& other) const;
+    float norm() const;
+    std::string toString() const;
+};
+
+const Vec2 ORIGIN;
+
+} // namespace vector
+} // namespace geometry
+
+=== SOURCE ===
+#include "geometry/vector.hpp"
+#include <cmath>
+#include <string>
+
+namespace geometry {
+namespace vector {
+
+Vec2::Vec2(float x, float y) : x(x), y(y) {}
+
+Vec2 Vec2::operator+(const Vec2& other) const {
+    return Vec2(x + other.x, y + other.y);
+}
+
+Vec2 Vec2::operator-(const Vec2& other) const {
+    return Vec2(x - other.x, y - other.y);
+}
+
+Vec2 Vec2::scale(float factor) const {
+    return Vec2(x * factor, y * factor);
+}
+
+float Vec2::dot(const Vec::Vec2& other) const {
+    return x * other.x + y * other.y;
+}
+
+float Vec2::cross(const Vec2& other) const {
+    return x * other.y - y * other.x;
+}
+
+float Vec2::norm() const {
+    return std::hypot(x, y);
+}
+
+std::string Vec2::toString() const {
+    return "Vec2(" + std::to_string(x) + ", " + std::to_string(y) + ")";
+}
+
+const Vec2 Vec2::ORIGIN(0.0, 0.0);
+
+} // namespace vector
+} // namespace geometry
+
+=== END ===

@@ -32,7 +32,7 @@ equivalence. Every result must be supported by reproducible tests.
 | 3 — Symbol tables, import/name resolution, dependency graphs (plan Stages 3 + 4) | Implemented |
 | 5 — Project manifest and token-budgeted context builder | Implemented |
 | 6 — Exact Qwen3 token budgeting, budget experiment, partition analysis | Implemented |
-| 7 — Baseline translation: provider interface, prompts A/B/C, validated output, workspace | Implemented and tested locally (mock + dry run); **Qwen3-8B Kaggle run pending** |
+| 7 — Baseline translation: provider interface, prompts A/B/C, validated output, workspace | Implemented; first Qwen3-8B Kaggle run done (short context, format validity only); **8K/16K/32K feasibility probe pending** |
 | 8–13 — Evaluator, dataset, rewards, QLoRA, GRPO, report | **Not implemented** |
 
 Details and known limitations: [`docs/IMPLEMENTATION_NOTES.md`](docs/IMPLEMENTATION_NOTES.md).
@@ -87,7 +87,8 @@ projecttrans translate /tmp/tg_manifest --repo examples/tiny_geometry --out /tmp
 ```
 
 Real generation (`--provider qwen`) loads Qwen3-8B in 4-bit on GPU 0. Use
-`notebooks/03_translation_baseline.ipynb` on Kaggle. Outputs are validated before writing, but they
+`notebooks/03_translation_baseline.ipynb` on Kaggle or Colab (it loads `configs/kaggle_t4.toml`, which uses
+the exact Qwen3 tokenizer, and can run the 8K/16K/32K long-context feasibility probe). Outputs are validated before writing, but they
 are **not compiled or tested** until Stage 8.
 
 `projecttrans scan` exit codes: `0` ok, `1` scan truncated by limits,

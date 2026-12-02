@@ -1,0 +1,24 @@
+{
+  "compiled": "not_evaluated",
+  "declared_unsupported_features": 12,
+  "error_codes": {},
+  "first_attempt_valid": 3,
+  "max_prompt_tokens": 1222,
+  "mean_completion_tokens": 826.6,
+  "mean_context_tokens": 389.75,
+  "mean_declared_public_symbol_coverage": 1.0,
+  "mean_prompt_tokens": 994.75,
+  "modules_attempted": 4,
+  "modules_generated": 4,
+  "modules_total": 4,
+  "skip_reasons": {},
+  "status_counts": {
+    "written": 4
+  },
+  "tests": "not_evaluated",
+  "total_attempts": 5,
+  "total_generation_seconds": 346.107,
+  "valid_after_retry": 1,
+  "valid_output_rate": 1.0,
+  "warning_counts": {}
+}

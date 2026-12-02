@@ -1,0 +1,12 @@
+# Kaggle / Colab T4 experiment configuration (Stage 7+).
+#
+# Only the keys below differ from configs/default.toml; every other value is
+# the default (missing keys take the dataclass defaults, which equal
+# default.toml - see tests/test_translation_config.py).
+#
+# Context budgeting, assembled-prompt counting and chat-template counting all
+# use the exact Qwen/Qwen3-8B tokenizer at the pinned revision
+# (model.tokenizer_revision, or model.revision when unset).
+
+[context]
+tokenizer = "qwen"

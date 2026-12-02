@@ -1,0 +1,288 @@
+{
+  "condition": "project_context",
+  "condition_label": "C",
+  "config": {
+    "ast": {
+      "max_ast_nodes": 200000,
+      "max_docstring_chars": 4000,
+      "max_expression_chars": 200,
+      "max_file_seconds": 10.0,
+      "max_total_seconds": 600.0,
+      "record_calls": true
+    },
+    "context": {
+      "budget_ladder": [
+        8000,
+        16000,
+        32000
+      ],
+      "chars_per_token": 3.0,
+      "conventions": "",
+      "dependency_depth": 2,
+      "experimental_max_tokens": 32000,
+      "include_dependants": true,
+      "include_docstrings": true,
+      "include_private_symbols": false,
+      "include_project_overview": true,
+      "include_test_modules": false,
+      "max_dependants": 20,
+      "max_tokens": 16000,
+      "redaction_patterns": [],
+      "target_language": "C++17",
+      "tokenizer": "approximate"
+    },
+    "generation": {
+      "do_sample": false,
+      "max_new_tokens": 4096,
+      "prompt_version": "unset",
+      "seed": 0,
+      "temperature": 0.0,
+      "top_k": 0,
+      "top_p": 1.0
+    },
+    "model": {
+      "attn_implementation": "sdpa",
+      "bnb_4bit_quant_type": "nf4",
+      "compute_dtype": "float16",
+      "context_window": 40960,
+      "device": 0,
+      "enable_thinking": false,
+      "load_in_4bit": true,
+      "model_id": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "tokenizer_revision": null,
+      "trust_remote_code": false
+    },
+    "resolution": {
+      "include_external_in_graphs": true,
+      "max_mro_depth": 32,
+      "max_reexport_depth": 32,
+      "order_exclude_evidence": [
+        "type_checking_only",
+        "lazy"
+      ]
+    },
+    "scanner": {
+      "auto_detect_src_layout": true,
+      "detect_virtualenvs": true,
+      "extra_ignore_patterns": [],
+      "extra_source_roots": [],
+      "ignore_dir_names": [
+        ".git",
+        ".hg",
+        ".svn",
+        ".bzr",
+        "__pycache__",
+        ".venv",
+        "venv",
+        ".tox",
+        ".nox",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".ruff_cache",
+        ".pytype",
+        ".hypothesis",
+        ".ipynb_checkpoints",
+        ".eggs",
+        ".idea",
+        ".vscode",
+        "node_modules",
+        "site-packages",
+        "dist-packages",
+        "build",
+        "dist"
+      ],
+      "ignore_patterns": [
+        "*.egg-info/",
+        "*.pyc",
+        "*.pyo",
+        ".DS_Store"
+      ],
+      "max_depth": 64,
+      "max_file_size_bytes": 2000000,
+      "max_files": 20000,
+      "max_scan_seconds": 120.0,
+      "python_extensions": [
+        ".py",
+        ".pyi"
+      ],
+      "secret_patterns": [
+        ".env",
+        ".env.*",
+        "*.pem",
+        "*.key",
+        "*.p12",
+        "*.pfx",
+        "*.keystore",
+        "*.jks",
+        "id_rsa*",
+        "id_dsa*",
+        "id_ecdsa*",
+        "id_ed25519*",
+        ".netrc",
+        ".pypirc",
+        ".npmrc",
+        "kaggle.json",
+        "credentials.json",
+        "secrets.*"
+      ],
+      "test_dir_names": [
+        "tests",
+        "test",
+        "testing"
+      ]
+    },
+    "schema_version": "1",
+    "translation": {
+      "condition": "project_context",
+      "header_extension": ".hpp",
+      "include_dir": "include",
+      "max_attempts": 2,
+      "max_file_bytes": 262144,
+      "max_response_chars": 600000,
+      "save_prompts": true,
+      "source_dir": "src",
+      "source_extension": ".cpp",
+      "translate_empty_modules": false
+    }
+  },
+  "config_fingerprint": "0f8e1310b2b6ecfcfedd84698698b646614323d226370a04824028ff433cacc7",
+  "context_counter": {
+    "add_special_tokens": false,
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "exact": true,
+    "files_sha256": "d14310b218cbe1eab6b878c9f56721e1f237731098e2376b2710a3afb3fc52a1",
+    "kind": "huggingface",
+    "model_id": "Qwen/Qwen3-8B",
+    "model_max_length": 131072,
+    "name": "hf:Qwen/Qwen3-8B@b968826d9c46",
+    "pinned": true,
+    "requested_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "resolved_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "special_tokens": {
+      "bos_token": null,
+      "eos_token": "<|im_end|>",
+      "pad_token": "<|endoftext|>",
+      "unk_token": null
+    },
+    "tokenizer_class": "Qwen2Tokenizer",
+    "transformers_version": "5.20.2",
+    "vocab_size": 151669
+  },
+  "context_sections": [
+    "target_source",
+    "target_notes",
+    "target_overview",
+    "dependency_used_interfaces",
+    "translated_dependencies",
+    "dependency_interfaces",
+    "dependants",
+    "neighbourhood_interfaces",
+    "project_overview"
+  ],
+  "dry_run": false,
+  "elapsed_seconds": 490.34,
+  "evaluation_note": "Stage 7 measures output validity only. Nothing was compiled or tested; 'written' does not mean correct.",
+  "generation": {
+    "do_sample": false,
+    "enable_thinking": false,
+    "max_new_tokens": 4096,
+    "seed": 0,
+    "temperature": 0.0,
+    "top_k": 0,
+    "top_p": 1.0
+  },
+  "git_commit": "13b930211d6d7d6fc4d595474a19626fc0ce7229",
+  "kind": "projecttrans_rl.translation_run",
+  "manifest_sha256": "0e3778babfe48c656a8b90c618c282f09ff6df241493b14530d6724d2d386967",
+  "output_schema_version": "1",
+  "package_version": "0.1.0.dev0",
+  "prompt_version": "translate-module-v1",
+  "provider": {
+    "attn_implementation": "sdpa",
+    "context_window": 40960,
+    "device": {
+      "capability": "7.5",
+      "index": 0,
+      "name": "Tesla T4",
+      "total_bytes": 15636037632
+    },
+    "kind": "huggingface_qwen",
+    "load_seconds": 123.94,
+    "memory_after_load": {
+      "allocated_bytes": 6415952896,
+      "device_used_bytes_delta": 6526337024,
+      "peak_allocated_bytes": 6493003776
+    },
+    "model_id": "Qwen/Qwen3-8B",
+    "name": "hf:Qwen/Qwen3-8B@b968826d9c46",
+    "quantization": {
+      "bnb_4bit_compute_dtype": "float16",
+      "bnb_4bit_quant_type": "nf4",
+      "bnb_4bit_use_double_quant": false,
+      "load_in_4bit": true
+    },
+    "requested_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "resolved_revision": null,
+    "runtime": {
+      "cuda_available": true,
+      "gpus": [
+        {
+          "bf16_supported": false,
+          "capability": "7.5",
+          "free_bytes": 8999731200,
+          "index": 0,
+          "name": "Tesla T4",
+          "total_bytes": 15636037632
+        },
+        {
+          "bf16_supported": false,
+          "capability": "7.5",
+          "free_bytes": 15526068224,
+          "index": 1,
+          "name": "Tesla T4",
+          "total_bytes": 15636037632
+        }
+      ],
+      "packages": {
+        "accelerate": "1.15.0",
+        "bitsandbytes": "0.50.2",
+        "datasets": "4.8.5",
+        "huggingface_hub": "1.33.0",
+        "peft": "0.21.2",
+        "torch": "2.11.0+cu130",
+        "transformers": "5.20.2",
+        "trl": null
+      },
+      "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+      "python": "3.13.16",
+      "torch_cuda": "13.0"
+    },
+    "tokenizer": {
+      "add_special_tokens": false,
+      "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+      "exact": true,
+      "files_sha256": "d14310b218cbe1eab6b878c9f56721e1f237731098e2376b2710a3afb3fc52a1",
+      "kind": "huggingface",
+      "model_id": "Qwen/Qwen3-8B",
+      "model_max_length": 131072,
+      "pinned": true,
+      "requested_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "resolved_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "special_tokens": {
+        "bos_token": null,
+        "eos_token": "<|im_end|>",
+        "pad_token": "<|endoftext|>",
+        "unk_token": null
+      },
+      "tokenizer_class": "Qwen2Tokenizer",
+      "transformers_version": "5.20.2",
+      "vocab_size": 151669
+    },
+    "trust_remote_code": false
+  },
+  "repository": "tiny_geometry",
+  "run_label": "kaggle-20261202-134140",
+  "schema_version": "1",
+  "started_utc": "2026-12-02T13:57:11+00:00"
+}

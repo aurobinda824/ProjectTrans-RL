@@ -1,0 +1,253 @@
+{
+  "conditions": {
+    "manifest": {
+      "label": "B",
+      "metadata_file": "manifest/metadata.json",
+      "summary": {
+        "compiled": "not_evaluated",
+        "declared_unsupported_features": 12,
+        "error_codes": {},
+        "first_attempt_valid": 3,
+        "max_prompt_tokens": 1222,
+        "mean_completion_tokens": 826.6,
+        "mean_context_tokens": 389.75,
+        "mean_declared_public_symbol_coverage": 1.0,
+        "mean_prompt_tokens": 994.75,
+        "modules_attempted": 4,
+        "modules_generated": 4,
+        "modules_total": 4,
+        "skip_reasons": {},
+        "status_counts": {
+          "written": 4
+        },
+        "tests": "not_evaluated",
+        "total_attempts": 5,
+        "total_generation_seconds": 346.107,
+        "valid_after_retry": 1,
+        "valid_output_rate": 1.0,
+        "warning_counts": {}
+      }
+    },
+    "project_context": {
+      "label": "C",
+      "metadata_file": "project_context/metadata.json",
+      "summary": {
+        "compiled": "not_evaluated",
+        "declared_unsupported_features": 14,
+        "error_codes": {},
+        "first_attempt_valid": 2,
+        "max_prompt_tokens": 2178,
+        "mean_completion_tokens": 821.5,
+        "mean_context_tokens": 1130.25,
+        "mean_declared_public_symbol_coverage": 1.0,
+        "mean_prompt_tokens": 1735.25,
+        "modules_attempted": 4,
+        "modules_generated": 4,
+        "modules_total": 4,
+        "skip_reasons": {},
+        "status_counts": {
+          "written": 4
+        },
+        "tests": "not_evaluated",
+        "total_attempts": 6,
+        "total_generation_seconds": 490.215,
+        "valid_after_retry": 2,
+        "valid_output_rate": 1.0,
+        "warning_counts": {}
+      }
+    },
+    "source_only": {
+      "label": "A",
+      "metadata_file": "source_only/metadata.json",
+      "summary": {
+        "compiled": "not_evaluated",
+        "declared_unsupported_features": 19,
+        "error_codes": {},
+        "first_attempt_valid": 3,
+        "max_prompt_tokens": 1101,
+        "mean_completion_tokens": 938.2,
+        "mean_context_tokens": 285.5,
+        "mean_declared_public_symbol_coverage": 1.0,
+        "mean_prompt_tokens": 850.5,
+        "modules_attempted": 4,
+        "modules_generated": 4,
+        "modules_total": 4,
+        "skip_reasons": {},
+        "status_counts": {
+          "written": 4
+        },
+        "tests": "not_evaluated",
+        "total_attempts": 5,
+        "total_generation_seconds": 385.265,
+        "valid_after_retry": 1,
+        "valid_output_rate": 1.0,
+        "warning_counts": {}
+      }
+    }
+  },
+  "dry_run": false,
+  "kind": "projecttrans_rl.translation_baseline_comparison",
+  "manifest_sha256": "0e3778babfe48c656a8b90c618c282f09ff6df241493b14530d6724d2d386967",
+  "per_module": [
+    {
+      "manifest": {
+        "attempts": 1,
+        "context_tokens": 169,
+        "error": null,
+        "prompt_tokens": 815,
+        "skip_reason": null,
+        "status": "written"
+      },
+      "module_id": "file:geometry/__init__.py",
+      "path": "geometry/__init__.py",
+      "project_context": {
+        "attempts": 1,
+        "context_tokens": 1532,
+        "error": null,
+        "prompt_tokens": 2178,
+        "skip_reason": null,
+        "status": "written"
+      },
+      "source_only": {
+        "attempts": 1,
+        "context_tokens": 77,
+        "error": null,
+        "prompt_tokens": 646,
+        "skip_reason": null,
+        "status": "written"
+      }
+    },
+    {
+      "manifest": {
+        "attempts": 2,
+        "context_tokens": 626,
+        "error": null,
+        "prompt_tokens": 1222,
+        "skip_reason": null,
+        "status": "written"
+      },
+      "module_id": "file:geometry/shapes.py",
+      "path": "geometry/shapes.py",
+      "project_context": {
+        "attempts": 2,
+        "context_tokens": 1076,
+        "error": null,
+        "prompt_tokens": 1672,
+        "skip_reason": null,
+        "status": "written"
+      },
+      "source_only": {
+        "attempts": 2,
+        "context_tokens": 534,
+        "error": null,
+        "prompt_tokens": 1101,
+        "skip_reason": null,
+        "status": "written"
+      }
+    },
+    {
+      "manifest": {
+        "attempts": 1,
+        "context_tokens": 384,
+        "error": null,
+        "prompt_tokens": 1000,
+        "skip_reason": null,
+        "status": "written"
+      },
+      "module_id": "file:geometry/stats.py",
+      "path": "geometry/stats.py",
+      "project_context": {
+        "attempts": 2,
+        "context_tokens": 1483,
+        "error": null,
+        "prompt_tokens": 2099,
+        "skip_reason": null,
+        "status": "written"
+      },
+      "source_only": {
+        "attempts": 1,
+        "context_tokens": 246,
+        "error": null,
+        "prompt_tokens": 808,
+        "skip_reason": null,
+        "status": "written"
+      }
+    },
+    {
+      "manifest": {
+        "attempts": 1,
+        "context_tokens": 380,
+        "error": null,
+        "prompt_tokens": 942,
+        "skip_reason": null,
+        "status": "written"
+      },
+      "module_id": "file:geometry/vector.py",
+      "path": "geometry/vector.py",
+      "project_context": {
+        "attempts": 1,
+        "context_tokens": 430,
+        "error": null,
+        "prompt_tokens": 992,
+        "skip_reason": null,
+        "status": "written"
+      },
+      "source_only": {
+        "attempts": 1,
+        "context_tokens": 285,
+        "error": null,
+        "prompt_tokens": 847,
+        "skip_reason": null,
+        "status": "written"
+      }
+    }
+  ],
+  "repository": "tiny_geometry",
+  "run_label": "kaggle-20261202-134140",
+  "shared": {
+    "config_fingerprint": "0f8e1310b2b6ecfcfedd84698698b646614323d226370a04824028ff433cacc7",
+    "context_counter": {
+      "add_special_tokens": false,
+      "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+      "exact": true,
+      "files_sha256": "d14310b218cbe1eab6b878c9f56721e1f237731098e2376b2710a3afb3fc52a1",
+      "kind": "huggingface",
+      "model_id": "Qwen/Qwen3-8B",
+      "model_max_length": 131072,
+      "name": "hf:Qwen/Qwen3-8B@b968826d9c46",
+      "pinned": true,
+      "requested_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "resolved_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "special_tokens": {
+        "bos_token": null,
+        "eos_token": "<|im_end|>",
+        "pad_token": "<|endoftext|>",
+        "unk_token": null
+      },
+      "tokenizer_class": "Qwen2Tokenizer",
+      "transformers_version": "5.20.2",
+      "vocab_size": 151669
+    },
+    "generation": {
+      "do_sample": false,
+      "enable_thinking": false,
+      "max_new_tokens": 4096,
+      "seed": 0,
+      "temperature": 0.0,
+      "top_k": 0,
+      "top_p": 1.0
+    },
+    "git_commit": "13b930211d6d7d6fc4d595474a19626fc0ce7229",
+    "identical_across_conditions": true,
+    "manifest_sha256": "0e3778babfe48c656a8b90c618c282f09ff6df241493b14530d6724d2d386967",
+    "output_schema_version": "1",
+    "prompt_version": "translate-module-v1",
+    "provider": {
+      "kind": "huggingface_qwen",
+      "model_id": "Qwen/Qwen3-8B",
+      "name": "hf:Qwen/Qwen3-8B@b968826d9c46",
+      "requested_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "resolved_revision": null
+    }
+  }
+}

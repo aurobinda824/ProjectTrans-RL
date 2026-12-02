@@ -6,7 +6,7 @@ functions. Core logic must not be duplicated in notebooks.
 
 | notebook | stage | purpose |
 |---|---|---|
-| `03_translation_baseline.ipynb` | 7 | Runtime report, Qwen3-8B 4-bit load on GPU 0, one-module smoke test, then A/B/C baseline on `examples/tiny_geometry`; zips the outputs |
+| `03_translation_baseline.ipynb` | 7 | Runtime report, Qwen3-8B 4-bit load on GPU 0 from a verified snapshot, then (by switch) one-module smoke test, A/B/C baseline on `examples/tiny_geometry`, and the 8K/16K/32K long-context feasibility probe; zips the outputs |
 
 `03_translation_baseline.ipynb` clones `aurobinda824/ProjectTrans-RL` at `PROJECTTRANS_REF`
 (default `stage-7-baseline-translation`) and runs on Kaggle or Colab. For the private repository, store a

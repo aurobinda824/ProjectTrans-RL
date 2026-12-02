@@ -40,7 +40,12 @@ order_exclude_evidence = ["type_checking_only", "lazy"]
 # (enforced; context + generation.max_new_tokens must fit model.context_window).
 max_tokens = 16000
 experimental_max_tokens = 32000
-tokenizer = "approximate"      # "qwen" = exact Qwen3 tokenizer (pip install -e ".[tokenizer]")
+# "approximate" is a labelled FALLBACK for machines without Transformers
+# (ceil(chars / chars_per_token); not exact). Experiments that generate with
+# Qwen3-8B use configs/kaggle_t4.toml, which sets tokenizer = "qwen" (exact
+# pinned Qwen3 tokenizer; pip install -e ".[tokenizer]"). The translation
+# runner refuses a counter that contradicts this setting.
+tokenizer = "approximate"
 budget_ladder = [8000, 16000, 32000]
 chars_per_token = 3.0          # only for tokenizer = "approximate"; not validated against Qwen3
 dependency_depth = 2

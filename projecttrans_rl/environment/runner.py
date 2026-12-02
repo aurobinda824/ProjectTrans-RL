@@ -51,7 +51,8 @@ from ..translator.prompts import (
 from ..translator.provider import GenerationSettings, ProviderError, TranslationProvider
 from .workspace import TranslationWorkspace, WorkspaceError, plan_layout
 
-__all__ = ["RUN_SCHEMA_VERSION", "ModuleRecord", "TranslationRun", "STATUSES", "translate_project"]
+__all__ = ["RUN_SCHEMA_VERSION", "ModuleRecord", "TranslationRun", "STATUSES", "check_counter_matches_config",
+           "effective_tokenizers", "translate_project"]
 
 RUN_SCHEMA_VERSION = "1"
 STATUSES = ("written", "dry_run", "context_budget_exceeded", "prompt_too_long", "truncated_output", "format_error",
@@ -156,6 +157,52 @@ def _write_json(path: Path, data: Any) -> None:
     path.write_text(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def check_counter_matches_config(counter: TokenCounter, config: ProjectConfig) -> None:
+    """Refuse a context counter that contradicts ``config.context.tokenizer``.
+
+    The recorded configuration must describe the counter that was actually
+    used: ``"qwen"`` requires the exact tokenizer of ``config.model.model_id``
+    at the pinned tokenizer revision; ``"approximate"`` forbids an exact
+    model tokenizer (set ``context.tokenizer = "qwen"`` instead). Raises
+    ``ValueError``.
+    """
+    meta = counter_metadata(counter)
+    wanted = config.context.tokenizer
+    if wanted == "qwen":
+        rev = config.model.tokenizer_revision or config.model.revision
+        if not meta.get("exact") or meta.get("kind") != "huggingface":
+            raise ValueError(f"context.tokenizer = 'qwen' but the context counter is {meta.get('kind')!r} "
+                             f"(exact={meta.get('exact')}); pass the exact Qwen tokenizer")
+        if meta.get("model_id") != config.model.model_id:
+            raise ValueError(f"context counter tokenizer {meta.get('model_id')!r} != model.model_id "
+                             f"{config.model.model_id!r}")
+        if rev and meta.get("requested_revision") != rev:
+            raise ValueError(f"context counter tokenizer revision {meta.get('requested_revision')!r} != {rev!r}")
+        resolved = meta.get("resolved_revision")
+        if rev and len(rev) == 40 and resolved is not None and resolved != rev:
+            raise ValueError(f"context counter tokenizer resolved to {resolved!r}, not the pinned {rev!r}")
+    elif meta.get("kind") == "huggingface" or (meta.get("exact") and wanted == "approximate"):
+        raise ValueError("context.tokenizer = 'approximate' but an exact model tokenizer was passed as the context "
+                         "counter; set context.tokenizer = 'qwen' so the recorded config matches the counter used")
+
+
+def effective_tokenizers(counter: TokenCounter, provider: TranslationProvider, config: ProjectConfig) -> dict[str, Any]:
+    """Which tokenizer produced each recorded token count."""
+    pmeta = provider.metadata()
+    ptok = pmeta.get("tokenizer") if isinstance(pmeta.get("tokenizer"), dict) else None
+    cmeta = counter_metadata(counter)
+    return {
+        "configured_context_tokenizer": config.context.tokenizer,
+        "context_budget": {"counter": cmeta.get("name") or getattr(counter, "name", None),
+                           "kind": cmeta.get("kind"), "exact": bool(cmeta.get("exact"))},
+        "prompt_count": ({"counter": ptok.get("name") or f"hf:{ptok.get('model_id')}", "kind": ptok.get("kind"),
+                          "exact": bool(ptok.get("exact")), "chat_template_sha256": ptok.get("chat_template_sha256"),
+                          "method": "tokenizer.apply_chat_template(add_generation_prompt=True)"}
+                         if ptok else {"counter": pmeta.get("name"), "kind": pmeta.get("kind"), "exact": False,
+                                       "method": "provider.count_prompt_tokens (no model tokenizer)"}),
+    }
+
+
 def translate_project(
     store: AnalysisStore,
     repo_root: str | os.PathLike[str],
@@ -191,6 +238,7 @@ def translate_project(
     if not dry_run and not getattr(provider, "can_generate", True):
         raise ValueError(f"provider {provider.name!r} cannot generate; use dry_run=True")
     counter = counter or counter_from_config(config.context, config.model)
+    check_counter_matches_config(counter, config)
     settings = GenerationSettings.from_config(config.generation, config.model)
     out = Path(out_dir)
     if out.exists() and any(out.iterdir()) and not overwrite:
@@ -362,6 +410,7 @@ def translate_project(
         "generation": settings.to_dict(),
         "provider": provider.metadata(),
         "context_counter": counter_metadata(counter),
+        "tokenizers": effective_tokenizers(counter, provider, config),
         "config": config.to_dict(),
         "config_fingerprint": config.fingerprint(),
         "manifest_sha256": store.manifest_sha256,
@@ -398,10 +447,15 @@ def summarize(records: list[ModuleRecord]) -> dict[str, Any]:
         return round(sum(values) / len(values), 3) if values else None
 
     errors: dict[str, int] = {}
+    attempt_errors: dict[str, int] = {}
     warnings: dict[str, int] = {}
     for r in attempted:
         if r.error and r.status != "written":
             errors[r.error.get("code", "unknown")] = errors.get(r.error.get("code", "unknown"), 0) + 1
+        for a in r.attempts:
+            if a.parse_error:
+                code = a.parse_error.get("code", "unknown")
+                attempt_errors[code] = attempt_errors.get(code, 0) + 1
         for a in r.attempts:
             for w in a.warnings:
                 key = w.split(":")[0]
@@ -414,6 +468,7 @@ def summarize(records: list[ModuleRecord]) -> dict[str, Any]:
         "status_counts": {k: v for k, v in counts.items() if v},
         "skip_reasons": dict(sorted(skips.items())),
         "error_codes": dict(sorted(errors.items())),
+        "attempt_error_codes": dict(sorted(attempt_errors.items())),
         "warning_counts": dict(sorted(warnings.items())),
         "valid_output_rate": round(len(written) / len(generated), 4) if generated else None,
         "first_attempt_valid": first_ok,

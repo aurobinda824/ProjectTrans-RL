@@ -77,3 +77,15 @@ def test_chat_template_prompt_counting(qwen):
     assert text.rstrip().endswith("</think>")          # empty think block when thinking is disabled
     assert "<think>" not in qwen.render_chat(msgs, enable_thinking=True).split("<|im_start|>assistant")[-1]
     assert off > on                                      # the empty think block costs tokens
+
+
+def test_long_context_probe_prompts_with_real_chat_template(qwen):
+    """Exact Qwen3 chat-template prompts for the 8K/16K/32K feasibility probe."""
+    from projecttrans_rl.experiments.context_feasibility import build_probe_messages, filler_corpus
+
+    counter = qwen
+    corpus, _ = filler_corpus()
+    ids = counter.encode(corpus)
+    for target in (8000, 16000, 32000):
+        _, n = build_probe_messages(counter, target, corpus, corpus_ids=ids, enable_thinking=False)
+        assert abs(n - target) <= 8, (target, n)

@@ -44,6 +44,9 @@ class GenerationSettings:
     top_k: int
     seed: int
     enable_thinking: bool
+    min_new_tokens: int = 0
+    """Not a config field: used only by measurement experiments (e.g. the
+    long-context probe) to force a fixed generation length."""
 
     @classmethod
     def from_config(cls, gen: GenerationConfig, model: ModelConfig) -> "GenerationSettings":

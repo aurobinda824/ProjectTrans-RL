@@ -1,0 +1,161 @@
+=== METADATA ===
+{
+    "schema_version": "1",
+    "action": "TRANSLATE_MODULE",
+    "module_id": "file:geometry/shapes.py",
+    "public_symbols": [
+        {"python": "Shape", "cpp": "geometry::shapes::Shape"},
+        {"python": "Polygon", "cpp": "geometry::shapes::Polygon"},
+        {"python": "Rectangle", "cpp": "geometry::shapes::Rectangle"},
+        {"python": "ORIGIN", "cpp": "geometry::vector::ORIGIN"}
+    ],
+    "dependencies_used": ["file:geometry/vector.py"],
+    "unsupported_features": [
+        {"construct": "Abstract base class with @abstractmethod", "reason": "C++17 supports abstract classes with pure virtual functions", "python_lines": ""},
+        {"construct": "Type hints with list[Vec2]", "reason": "C++17 uses std::vector<geometry::vector::Vec2>", "python_lines": ""},
+        {"construct": "String formatting with f-strings", "reason": "C++17 uses std::ostringstream", "python_lines": ""},
+        {"construct": "Dynamic import from .vector", "reason": "C++17 uses include paths", "python_lines": ""}
+    ],
+    "assumptions": [
+        "The Vec2 class from geometry.vector is already translated and available",
+        "The ORIGIN constant from geometry.vector is already translated and available"
+    ],
+    "confidence": "medium"
+}
+=== HEADER ===
+#pragma once
+
+namespace geometry {
+namespace shapes {
+
+class Shape {
+public:
+    virtual float area() const = 0;
+    virtual float perimeter() const = 0;
+    virtual std::string toString() const;
+};
+
+class Polygon : public Shape {
+public:
+    Polygon(const std::vector<geometry::vector::Vec2>& vertices);
+    std::vector<geometry::vector::Vec2> getVertices() const;
+    float area() const override;
+    float perimeter() const override;
+    geometry::vector::Vec2 centroid() const;
+private:
+    std::vector<geometry::vector::Vec2> vertices;
+};
+
+class Rectangle : public Polygon {
+public:
+    Rectangle(float width, float height, const geometry::vector::Vec2& origin = geometry::vector::ORIGIN);
+    float area() const override;
+};
+
+} // namespace shapes
+} // namespace geometry
+
+=== SOURCE ===
+#include "geometry/shapes.hpp"
+#include <cmath>
+#include <vector>
+#include <string>
+#include <sstream>
+#include <stdexcept>
+
+namespace geometry {
+namespace shapes {
+
+float cross(const geometry::vector::Vec2& a, const geometry::vector::Vec2& b) {
+    return a.x * b.y - a.y * b.x;
+}
+
+float norm(const geometry::vector::Vec2& v) {
+    return std::sqrt(v.x * v.x + v.y * v.y);
+}
+
+std::string toString(const geometry::vector::Vec2& v) {
+    std::ostringstream oss;
+    oss << "(" << v.x << ", " << v.y << ")";
+    return oss.str();
+}
+
+class Shape {
+public:
+    virtual float area() const = 0;
+    virtual float perimeter() const = 0;
+    virtual std::string toString() const {
+        std::ostringstream oss;
+        oss << "Shape: area=" << area() << " perimeter=" << perimeter();
+        return oss.str();
+    }
+};
+
+class Polygon : public Shape {
+public:
+    Polygon(const std::vector<geometry::vector::Vec2>& vertices) : vertices(vertices) {
+        if (vertices.size() < 3) {
+            throw std::invalid_argument("a polygon needs at least 3 vertices");
+        }
+    }
+
+    std::vector<geometry::vector::Vec2> getVertices() const {
+        return vertices;
+    }
+
+    float area() const override {
+        float twice = 0.0f;
+        for (size_t i = 0; i < vertices.size(); ++i) {
+            const auto& v1 = vertices[i];
+            const auto& v2 = vertices[(i + 1) % vertices.size()];
+            twice += cross(v1, v2);
+        }
+        return std::abs(twice) / 2.0f;
+    }
+
+    float perimeter() const override {
+        float total = 0.0f;
+        for (size_t i = 0; i < vertices.size(); ++i) {
+            const auto& v1 = vertices[i];
+            const auto& v2 = vertices[(i + 1) % vertices.size()];
+            total += norm(v2 - v1);
+        }
+        return total;
+    }
+
+    geometry::vector::Vec2 centroid() const {
+        geometry::vector::Vec2 total = geometry::vector::ORIGIN;
+        for (const auto& v : vertices) {
+            total = total + v;
+        }
+        return total.scale(1.0f / vertices.size());
+    }
+
+private:
+    std::vector<geometry::vector::Vec2> vertices;
+};
+
+class Rectangle : public Polygon {
+public:
+    Rectangle(float width, float height, const geometry::vector::Vec2& origin) : Polygon({
+        origin,
+        origin + geometry::vector::Vec2(width, 0.0f),
+        origin + geometry::vector::Vec2(width, height),
+        origin + geometry::vector::Vec2(0.0f, height)
+    }) {
+        if (width <= 0.0f || height <= 0.0f) {
+            throw std::invalid_argument("width and height must be positive");
+        }
+    }
+
+    float area() const override {
+        return width * height;
+    }
+
+private:
+    float width;
+    float height;
+};
+
+} // namespace shapes
+} // namespace geometry

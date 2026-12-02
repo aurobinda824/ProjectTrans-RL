@@ -1,0 +1,88 @@
+=== METADATA ===
+{
+    "schema_version": "1",
+    "action": "TRANSLATE_MODULE",
+    "module_id": "file:geometry/stats.py",
+    "public_symbols": [
+        {"python": "total_area", "cpp": "geometry::stats::total_area"},
+        {"python": "largest", "cpp": "geometry::stats::largest"},
+        {"python": "by_area", "cpp": "geometry::stats::by_area"},
+        {"python": "offsets", "cpp": "geometry::stats::offsets"}
+    ],
+    "dependencies_used": ["file:geometry/shapes.py", "file:geometry/vector.py"],
+    "unsupported_features": [
+        {
+            "construct": "lambda: Lambda is not recorded as a function; calls inside it are attributed to the enclosing scope.",
+            "reason": "Lambda expressions with nested calls cannot be directly translated to C++17 without changing behavior.",
+            "python_lines": "29"
+        }
+    ],
+    "assumptions": [
+        "The Shape class and its methods are correctly implemented in C++ as described.",
+        "The Vec2 class and its methods are correctly implemented in C++ as described."
+    ],
+    "confidence": "medium"
+}
+=== HEADER ===
+#pragma once
+
+namespace geometry {
+namespace stats {
+
+float total_area(const std::vector<shapes::Shape*>& shapes);
+shapes::Shape* largest(const std::vector<shapes::Shape*>& shapes);
+std::vector<shapes::Shape*> by_area(const std::vector<shapes::Shape*>& shapes);
+std::vector<geometry::vector::Vec2> offsets(const std::vector<geometry::vector::Vec2>& points, const geometry::vector::Vec2& step);
+
+} // namespace stats
+} // namespace geometry
+
+=== SOURCE ===
+#include "geometry/stats.hpp"
+#include <vector>
+#include <algorithm>
+#include <numeric>
+#include <functional>
+#include <memory>
+#include "geometry/shapes.hpp"
+#include "geometry/vector.hpp"
+
+namespace geometry {
+namespace stats {
+
+float total_area(const std::vector<shapes::Shape*>& shapes) {
+    float total = 0.0f;
+    for (const auto* shape : shapes) {
+        total += shape->area();
+    }
+    return total;
+}
+
+shapes::Shape* largest(const std::vector<shapes::Shape*>& shapes) {
+    shapes::Shape* best = nullptr;
+    for (const auto* shape : shapes) {
+        if (!best || shape->area() > best->area()) {
+            best = shape;
+        }
+    }
+    return best;
+}
+
+std::vector<shapes::Shape*> by_area(const std::vector<shapes::Shape*>& shapes) {
+    std::vector<shapes::Shape*> result(shapes.begin(), shapes.end());
+    std::sort(result.begin(), result.end(), [](const shapes::Shape* a, const shapes::Shape* b) {
+        return a->area() < b->area();
+    });
+    return result;
+}
+
+std::vector<geometry::vector::Vec2> offsets(const std::vector<geometry::vector::Vec2>& points, const geometry::vector::Vec2& step) {
+    std::vector<geometry::vector::Vec2> result;
+    for (size_t i = 0; i < points.size(); ++i) {
+        result.push_back(points[i] + step.scale(static_cast<float>(i)));
+    }
+    return result;
+}
+
+} // namespace stats
+} // namespace geometry
